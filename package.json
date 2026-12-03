@@ -1,0 +1,28 @@
+{
+  "name": "family-feud-natal",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy": "vite build && wrangler deploy",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.60.0",
+    "@cloudflare/workers-types": "^5.20260901.0",
+    "prettier": "^3.9.9",
+    "typescript": "5.9.3",
+    "vite": "^8.3.1",
+    "vitest": "^5.0.2",
+    "wrangler": "^4.140.0"
+  },
+  "packageManager": "pnpm@10.34.6"
+}

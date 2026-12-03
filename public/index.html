@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Feud de Natal — Quadro do anfitrião</title>
+    <style>
+      :root { font-family: Georgia, system-ui, sans-serif; color: #fff8ee; background: radial-gradient(ellipse at top, #14335f 0%, #0b1f3a 60%, #071426 100%); }
+      * { box-sizing: border-box; margin: 0; }
+      body { min-height: 100vh; padding: 24px; }
+      h1 { text-align: center; color: #ffd98a; font-size: clamp(26px, 4.5vw, 52px); }
+      .sub { text-align: center; opacity: .85; margin: 6px 0 20px; font-size: clamp(14px, 2vw, 20px); }
+      .card { max-width: 900px; margin: 0 auto; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.15); border-radius: 20px; padding: clamp(18px, 4vw, 40px); }
+      .q { font-size: clamp(22px, 3.6vw, 40px); text-align: center; margin-bottom: 22px; line-height: 1.25; }
+      .board { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .slot { display: flex; justify-content: space-between; align-items: center; background: #1d4e89; border: 2px solid rgba(255,255,255,.2); border-radius: 12px; padding: clamp(12px, 2.4vw, 24px); font-size: clamp(16px, 2.4vw, 26px); cursor: pointer; user-select: none; }
+      .slot .pts { font-weight: bold; color: #ffd98a; }
+      .slot.revealed { background: #0f2f57; }
+      .slot.hidden-ans { background: #274b78; }
+      .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+      button { font-family: inherit; cursor: pointer; border: none; border-radius: 12px; padding: 14px 24px; font-size: clamp(15px, 2vw, 20px); background: #c0392b; color: #fff; }
+      button.ghost { background: rgba(255,255,255,.12); }
+      .teams { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 14px 0; }
+      .team { background: rgba(255,255,255,.1); border-radius: 14px; padding: 10px 22px; font-size: 20px; }
+      .team b { color: #ffd98a; }
+      .x { color: #ff8a80; font-size: 26px; letter-spacing: 4px; min-height: 30px; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module">
+      const app = document.getElementById("app");
+      const [cfg, deck] = await Promise.all([
+        fetch("/api/config").then(r => r.json()),
+        fetch("/api/surveys").then(r => r.json()),
+      ]);
+      let si = 0, revealed = new Set(), bank = 0, strikes = 0;
+      const teams = [{ name: "Equipa 1", score: 0 }, { name: "Equipa 2", score: 0 }];
+      let active = 0;
+
+      function render() {
+        const s = deck.surveys[si];
+        app.innerHTML = `
+          <h1>🎄 ${cfg.title.pt}</h1>
+          <p class="sub">${cfg.tagline.pt} — ${cfg.familyName.pt} · Pergunta ${si + 1}/${deck.surveys.length}</p>
+          <div class="teams">${teams.map((t, i) => `<div class="team" style="${i === active ? "outline:3px solid #ffd98a" : ""}">${t.name}: <b>${t.score}</b></div>`).join("")}</div>
+          <div class="x">${"❌".repeat(strikes)}</div>
+          <div class="card">
+            <div class="q">${s.question.pt}</div>
+            <div class="board">${s.answers.map((a, i) => `
+              <div class="slot ${revealed.has(i) ? "revealed" : "hidden-ans"}" onclick="reveal(${i})">
+                <span>${revealed.has(i) ? a.text.pt : "• " + (i + 1) + " •"}</span>
+                <span class="pts">${revealed.has(i) ? a.points : ""}</span>
+              </div>`).join("")}
+            </div>
+            <div class="row">
+              <button onclick="strike()">❌ Falta (X)</button>
+              <button onclick="bankPts()">💰 Guardar ${bank} pts</button>
+              <button class="ghost" onclick="next()">⏭ Próxima pergunta</button>
+            </div>
+          </div>`;
+      }
+      window.reveal = (i) => { if (!revealed.has(i)) { revealed.add(i); bank += deck.surveys[si].answers[i].points; render(); } };
+      window.strike = () => { strikes = Math.min(3, strikes + 1); render(); };
+      window.bankPts = () => { teams[active].score += bank; bank = 0; strikes = 0; active = 1 - active; si = (si + 1) % deck.surveys.length; revealed = new Set(); render(); };
+      window.next = () => { si = (si + 1) % deck.surveys.length; revealed = new Set(); strikes = 0; render(); };
+      render();
+    </script>
+  </body>
+</html>
