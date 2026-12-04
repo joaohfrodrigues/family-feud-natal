@@ -31,6 +31,27 @@ export const uncoverBodySchema = z.object({
   index: z.number().int().min(0).optional(),
 });
 
+export const fmStartBodySchema = z.object({
+  /** Team index that plays Fast Money; leave out for the winner. */
+  team: z.number().int().min(0).optional(),
+});
+
+export const fmAnswerBodySchema = z.object({
+  question: z.number().int().min(0),
+  /** What the current player said; "" = pass. */
+  answer: z.string().max(200),
+});
+
+export const fmRevealBodySchema = z.object({
+  player: z.number().int().min(0).max(1),
+  question: z.number().int().min(0),
+});
+
+export const fmJudgeBodySchema = fmRevealBodySchema.extend({
+  /** Survey answer it counts as; null = no points. */
+  slotIndex: z.number().int().min(0).nullable(),
+});
+
 export type CreateGameBody = z.infer<typeof createGameBodySchema>;
 export type AnswerBody = z.infer<typeof answerBodySchema>;
 export type ForceRevealBody = z.infer<typeof forceRevealBodySchema>;

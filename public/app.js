@@ -10,6 +10,9 @@
  *   POST /api/game/:id/uncover {index?}  -> { outcome, state }   (after the round, no points)
  *   POST /api/game/:id/undo              -> { outcome: null, state }
  *   POST /api/game/:id/next              -> { outcome, state }
+ *   POST /api/game/:id/fm-start {team?}  -> { outcome, state }   Ronda Relâmpago (Fast Money), from "final"
+ *   POST /api/game/:id/fm-answer {question, answer} / fm-reveal {player, question}
+ *        / fm-judge {player, question, slotIndex|null} / fm-next-player
  *   GET  /api/config                     -> { title, tagline, familyName, finalMessage } (bilingual)
  *   GET  /api/surveys                    -> { surveys } (host-only: deck size on the setup screen)
  * Errors come back as { error: { code, message, params? } } — `message` is English
@@ -78,6 +81,14 @@ const sfx = (() => {
     wrong: () => play([{ f: 200, at: 0, dur: 0.18, vol: 0.7 }, { f: 150, at: 0.18, dur: 0.28, vol: 0.7 }]),
     stealSuccess: () => play(arp([784, 988, 1319, 1568], 0.07, 0.1, 0.9)),
     stealFail: () => play([{ f: 180, at: 0, dur: 0.4, to: 90, vol: 0.9 }]),
+    /** The show's long "time's up / repeated answer" buzzer. */
+    buzzer: () =>
+      play([
+        { f: 140, at: 0, dur: 0.9, type: "sawtooth", vol: 0.8 },
+        { f: 147, at: 0, dur: 0.9, type: "square", vol: 0.5 },
+      ]),
+    /** Countdown beep for the last seconds of the Fast Money clock. */
+    beep: (hi = false) => play([{ f: hi ? 1175 : 880, at: 0, dur: 0.09, type: "sine", vol: 0.8 }]),
     win: () =>
       play(
         [
@@ -124,7 +135,7 @@ async function api(path, { method, body } = {}) {
 
 /* ---------------- Error localization (PT) ---------------- */
 
-const PHASE_PT = { lobby: "lobby", faceoff: "face-off", steal: "roubo", reveal: "revelação", final: "final" };
+const PHASE_PT = { lobby: "lobby", faceoff: "face-off", steal: "roubo", reveal: "revelação", final: "final", fastmoney: "Ronda Relâmpago" };
 const ACTION_PT = {
   guess: "Dar uma resposta",
   strike: "Dar uma falta",
@@ -133,6 +144,9 @@ const ACTION_PT = {
   "force-reveal": "Revelar um painel manualmente",
   next: "Avançar para a próxima pergunta",
   newGame: "Criar um novo jogo",
+  "fm-start": "Começar a Ronda Relâmpago",
+  "fm-answer": "Registar uma resposta da Ronda Relâmpago",
+  "fm-next-player": "Passar ao jogador 2",
 };
 const ptPhaseList = (s) =>
   String(s ?? "")
@@ -164,6 +178,12 @@ function errPt(err) {
       return "Configuração inválida para o novo jogo (verifica os nomes das equipas e o objetivo de pontos).";
     case "not-first-action":
       return "Só é possível criar um novo jogo uma vez — usa o botão 🎁 Novo jogo.";
+    case "no-fast-money":
+      return "Não há perguntas para a Ronda Relâmpago neste jogo.";
+    case "bad-team":
+      return "Escolhe a equipa que joga a Ronda Relâmpago.";
+    case "fm-locked":
+      return "Essa resposta já não pode ser mudada (ou ainda não foi dada).";
     case "nothing-to-undo":
       return "Não há nada para desfazer.";
     case "invalid-json":
@@ -204,6 +224,7 @@ const sig = (s) =>
     s.id, s.phase, s.surveyIndex, s.strikes, s.bank, s.activeTeam, s.stealingTeam,
     s.roundWinner, s.lastOutcome, s.roundsPlayed, s.winner, s.canUndo,
     s.slots?.map((x) => [x.index, x.revealed, x.scored, x.points]),
+    s.fastMoney,
   ]);
 
 const PHASE_LABEL = {
@@ -211,6 +232,7 @@ const PHASE_LABEL = {
   steal: "🥷 Tentativa de roubo",
   reveal: "👀 Revelação",
   final: "🏁 Final",
+  fastmoney: "⚡ Ronda Relâmpago",
 };
 
 /* ---------------- DOM refs ---------------- */
@@ -349,14 +371,15 @@ function makeBulbs() {
     for (const [cx, cy, sx, sy] of [[r, r, -1, -1], [w - r, r, 1, -1], [r, h - r, -1, 1], [w - r, h - r, 1, 1]]) {
       pts.push([cx + sx * r * 0.7071, cy + sy * r * 0.7071]); // one bulb per corner arc
     }
-    for (const [x, y] of pts) {
+    const COLORS = ["", "red", "green"]; // Christmas lights: gold, red, green
+    pts.forEach(([x, y], i) => {
       const b = document.createElement("i");
-      b.className = "bulb";
+      b.className = "bulb " + COLORS[i % COLORS.length];
       b.style.left = `calc(${x.toFixed(1)}px - 4.5px)`;
       b.style.top = `calc(${y.toFixed(1)}px - 4.5px)`;
       b.style.animationDelay = (-Math.random() * 1.6).toFixed(2) + "s";
       wrap.appendChild(b);
-    }
+    });
   };
   place();
   // Re-measure whenever the FRAME changes size — not only on window resize: the board
@@ -366,6 +389,26 @@ function makeBulbs() {
     new ResizeObserver(place).observe(frame);
   } else {
     window.addEventListener("resize", place);
+  }
+}
+
+/* ---------------- Snowfall ---------------- */
+
+function makeSnow() {
+  const wrap = $("#snow");
+  if (!wrap || reducedMotion()) return;
+  const FLAKES = ["❄", "❅", "❆", "•"];
+  for (let i = 0; i < 42; i++) {
+    const f = document.createElement("i");
+    f.className = "flake";
+    f.textContent = FLAKES[i % FLAKES.length];
+    f.style.left = Math.random() * 100 + "vw";
+    f.style.fontSize = 8 + Math.random() * 16 + "px";
+    f.style.opacity = (0.35 + Math.random() * 0.5).toFixed(2);
+    f.style.setProperty("--sway", Math.round(Math.random() * 80 - 40) + "px");
+    f.style.animationDuration = 12 + Math.random() * 14 + "s";
+    f.style.animationDelay = -Math.random() * 26 + "s";
+    wrap.appendChild(f);
   }
 }
 
@@ -404,6 +447,8 @@ function teamRef(v) {
   return v;
 }
 
+const AVATARS = ["🎅", "🤶", "⛄", "🦌", "🧝", "🎄"];
+
 function renderTeams() {
   const teams = state.teams ?? [];
   const key = teams.map((t) => t.id).join("|");
@@ -415,7 +460,7 @@ function renderTeams() {
     teams.forEach((t, i) => {
       const d = document.createElement("div");
       d.className = "team";
-      d.innerHTML = `<div class="avatar" aria-hidden="true">👤</div><div class="tname">${esc(t.name)}</div><b class="tscore">0</b>`;
+      d.innerHTML = `<div class="avatar" aria-hidden="true">${AVATARS[i % AVATARS.length]}</div><div class="tname">${esc(t.name)}</div><b class="tscore">0</b>`;
       (sides[Math.min(i, sides.length - 1)] ?? sideL)?.appendChild(d);
       teamEls.set(t.id, d);
     });
@@ -598,7 +643,7 @@ function renderControls() {
 }
 
 function renderFinal() {
-  const over = state.phase === "final" || !!state.winner;
+  const over = state.phase === "final";
   finalEl.classList.toggle("hidden", !over);
   if (over) {
     const w = state.teams?.find((t) => t.id === teamRef(state.winner ?? state.roundWinner));
@@ -607,6 +652,7 @@ function renderFinal() {
       : "🏆 " + (w ? w.name : "Fim de jogo!");
     finalMsgEl.textContent = cfg?.finalMessage?.pt ?? "";
     finalRoundsEl.textContent = `Rondas jogadas: ${state.roundsPlayed ?? 0}`;
+    renderFmOffer();
   }
 }
 
@@ -624,6 +670,7 @@ function applyState(next) {
   renderFeedback(prev);
   renderControls();
   renderFinal();
+  renderFastMoney(prev);
 }
 
 /* ---------------- Setup screen (pre-game homepage) ---------------- */
@@ -689,6 +736,7 @@ function validateSetup(names, targetRaw, roundsRaw) {
 }
 
 function resetRenderCaches() {
+  fmResetCaches();
   teamsKey = null; lastBoardKey = null; lastMissed = new Set(); lastQKey = null; lastOutcomeKey = null; prevStrikes = 0;
   for (const k of Object.keys(displayed)) delete displayed[k];
 }
@@ -781,6 +829,7 @@ async function hostAction(path, body) {
 function setBusy(v) {
   busy = v;
   renderControls();
+  if (state?.phase === "fastmoney") renderFastMoney(state);
   startBtn.disabled = v;
   resumeBtn.disabled = v;
 }
@@ -882,12 +931,370 @@ function syncMute() {
 }
 muteBtn.addEventListener("click", () => { sfx.toggle(); syncMute(); });
 
+/* ---------------- Ronda Relâmpago (Fast Money) ---------------- */
+
+const gameEl = $(".game");
+const fmEl = $("#fm");
+const fmTeamEl = $("#fmTeam");
+const fmPlayerEl = $("#fmPlayer");
+const fmClockEl = $("#fmClock");
+const fmTotalEl = $("#fmTotal");
+const fmTargetEl = $("#fmTarget");
+const fmBoardEl = $("#fmBoard");
+const fmFeedbackEl = $("#fmFeedback");
+const fmFormEl = $("#fmForm");
+const fmInputEl = $("#fmInput");
+const fmInputLabelEl = $("#fmInputLabel");
+const fmSubmitBtn = $("#fmSubmitBtn");
+const fmPassBtn = $("#fmPassBtn");
+const fmClockBtn = $("#fmClockBtn");
+const fmRevealBtn = $("#fmRevealBtn");
+const fmNextPlayerBtn = $("#fmNextPlayerBtn");
+const fmUndoBtn = $("#fmUndoBtn");
+const fmNewGameBtn = $("#fmNewGameBtn");
+const fmOfferEl = $("#fmOffer");
+const fmOfferBtnsEl = $("#fmOfferBtns");
+const fmJudgeEl = $("#fmJudge");
+const fmJudgeQEl = $("#fmJudgeQ");
+const fmJudgeListEl = $("#fmJudgeList");
+const fmJudgeCloseBtn = $("#fmJudgeClose");
+
+let fmSelected = null; // question the host picked to (re)answer; null = the next empty one
+let fmJudging = null; // { player, question } while the judge dialog is open
+let fmLastBoardKey = null;
+let fmLastOutcomeKey = null;
+const fmClock = { left: null, timer: null, player: null };
+
+function fmResetCaches() {
+  fmLastBoardKey = null;
+  fmLastOutcomeKey = null;
+  fmSelected = null;
+  fmStopClock();
+  fmClock.left = null;
+  fmClock.player = null;
+}
+
+/** On the final screen: offer the bonus round (winner by default, any team after a draw). */
+function renderFmOffer() {
+  const n = state.fastMoneyQuestions ?? 0;
+  fmOfferEl.classList.toggle("hidden", n === 0);
+  if (n === 0) return;
+  const teams = state.winner != null ? [state.winner] : (state.teams ?? []).map((_, i) => i);
+  const key = teams.join(",") + ":" + state.id;
+  if (fmOfferBtnsEl.dataset.key === key) return;
+  fmOfferBtnsEl.dataset.key = key;
+  fmOfferBtnsEl.innerHTML = "";
+  for (const i of teams) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "fm-go";
+    b.textContent = `⚡ Jogar com ${state.teams[i]?.name ?? "?"}`;
+    b.addEventListener("click", () => hostAction("fm-start", { team: i }));
+    fmOfferBtnsEl.appendChild(b);
+  }
+}
+
+/** The question the input bar answers for the current player. */
+function fmCurrentQuestion(fm) {
+  if (fmSelected != null) {
+    const e = fm.rows[fmSelected]?.entries[fm.player];
+    if (!e || !e.revealed) return fmSelected;
+    fmSelected = null;
+  }
+  const q = fm.rows.findIndex((r) => !r.entries[fm.player]);
+  return q === -1 ? null : q;
+}
+
+/** Next recorded answer of the current player whose points are still hidden (left to right). */
+function fmNextToReveal(fm) {
+  const q = fm.rows.findIndex((r) => r.entries[fm.player] && !r.entries[fm.player].revealed);
+  return q === -1 ? null : { player: fm.player, question: q };
+}
+
+function fmCell(fm, row, q, p) {
+  const e = row.entries[p];
+  const covered = p === 0 && fm.coverFirst;
+  const current = p === fm.player && !fm.done;
+  const cls = ["fm-cell", `p${p}`];
+  if (current && q === fmCurrentQuestion(fm)) cls.push("selected");
+  if (covered) {
+    cls.push("covered");
+    return `<div class="${cls.join(" ")}" aria-label="Resposta escondida"><span class="fm-ans">▒▒▒▒▒▒</span><span class="fm-pts">▒▒</span></div>`;
+  }
+  if (!e) {
+    cls.push("empty");
+    return `<div class="${cls.join(" ")}" data-p="${p}" data-q="${q}" role="button" tabindex="0" aria-label="Sem resposta"><span class="fm-ans"></span><span class="fm-pts"></span></div>`;
+  }
+  const text = e.passed ? "— passou —" : e.answer;
+  const matched = e.slotIndex != null ? row.answers[e.slotIndex]?.text?.pt : null;
+  const hint = e.revealed && matched && normalizeLoose(matched) !== normalizeLoose(e.answer) ? `<small>= ${esc(matched)}</small>` : "";
+  cls.push(e.revealed ? "shown" : "hidden-pts");
+  if (e.revealed && e.points === 0) cls.push("zero");
+  return `<div class="${cls.join(" ")}" data-p="${p}" data-q="${q}" role="button" tabindex="0"
+      aria-label="${esc(text)}${e.revealed ? ", " + e.points + " pontos" : ", pontos por revelar"}">
+      <span class="fm-ans">${esc(text)}${hint}</span>
+      <span class="fm-pts">${e.revealed ? e.points : "?"}</span></div>`;
+}
+
+const normalizeLoose = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+function renderFastMoney(prev) {
+  const fm = state.phase === "fastmoney" ? state.fastMoney : null;
+  gameEl.classList.toggle("hidden", !!fm);
+  fmEl.classList.toggle("hidden", !fm);
+  if (!fm) {
+    fmStopClock();
+    return;
+  }
+  if (!prev || prev.phase !== "fastmoney") cardEl.classList.remove("phase-enter");
+
+  // Header: team, player, clock, total.
+  fmTeamEl.textContent = `⚡ ${state.teams?.[fm.team]?.name ?? ""}`;
+  fmPlayerEl.textContent = fm.done ? "Fim da ronda" : `Jogador ${fm.player + 1}`;
+  if (fmClock.player !== fm.player) {
+    fmStopClock();
+    fmClock.player = fm.player;
+    fmClock.left = fm.seconds?.[fm.player] ?? 20;
+  }
+  renderFmClock();
+  fmTargetEl.textContent = `/ ${fm.target}`;
+  const from = displayed.fmTotal ?? fm.total;
+  tween(fmTotalEl, from, fm.total, (v) => String(v));
+  displayed.fmTotal = fm.total;
+  fmTotalEl.parentElement.classList.toggle("won", fm.won);
+
+  // Board: 5 rows x (question | player 1 | player 2).
+  const lo = state.lastOutcome;
+  const flipKey = lo?.kind === "fm-reveal" || lo?.kind === "fm-judge" ? `${lo.player}:${lo.question}` : null;
+  const boardKey = JSON.stringify([fm, fmSelected]);
+  if (boardKey !== fmLastBoardKey) {
+    fmLastBoardKey = boardKey;
+    fmBoardEl.innerHTML =
+      `<div class="fm-head"><span></span><span>Jogador 1</span><span>Jogador 2</span></div>` +
+      fm.rows
+        .map((row, q) => {
+          const cells = [0, 1].map((p) => fmCell(fm, row, q, p)).join("");
+          return `<div class="fm-row"><div class="fm-q"><b>${q + 1}</b> ${esc(row.question.pt)}</div>${cells}</div>`;
+        })
+        .join("");
+    if (flipKey && !quiet) {
+      const [p, q] = flipKey.split(":");
+      fmBoardEl.querySelector(`.fm-cell[data-p="${p}"][data-q="${q}"]`)?.classList.add("flip-in");
+    }
+  }
+
+  // Controls.
+  const q = fm.done ? null : fmCurrentQuestion(fm);
+  const canType = q != null && !busy;
+  fmInputEl.disabled = !canType;
+  fmSubmitBtn.disabled = !canType;
+  fmPassBtn.disabled = !canType;
+  fmInputLabelEl.textContent = q != null ? `Resposta à pergunta ${q + 1}` : "Resposta do jogador";
+  fmInputEl.placeholder =
+    q != null
+      ? `${q + 1}. ${fm.rows[q].question.pt.toUpperCase()}…`
+      : fm.done ? "RONDA TERMINADA" : "TODAS AS PERGUNTAS RESPONDIDAS: REVELA OS PONTOS 👀";
+  fmRevealBtn.disabled = busy || !fmNextToReveal(fm);
+  const allAnswered = fm.rows.every((r) => r.entries[0]);
+  fmNextPlayerBtn.classList.toggle("hidden", fm.player !== 0);
+  fmNextPlayerBtn.disabled = busy || !allAnswered;
+  fmUndoBtn.disabled = busy || !state.canUndo;
+  fmClockBtn.disabled = fm.done;
+
+  renderFmFeedback(fm, prev);
+}
+
+function fmFeedbackFor(o, fm) {
+  if (!o) return { msg: "", cls: "" };
+  const short = Math.max(0, fm.target - fm.total);
+  switch (o.kind) {
+    case "fm-start":
+      return { msg: "⚡ Jogador 1, prepara-te! O jogador 2 sai da sala 🙈", cls: "gold" };
+    case "fm-answer":
+      return { msg: o.passed ? "⏭ Passou: fica sem resposta" : "✍️ Resposta registada", cls: "" };
+    case "fm-duplicate":
+      return { msg: `🔁 “${o.guess}” já foi dita pelo jogador 1. Diz outra!`, cls: "bad" };
+    case "fm-player":
+      return { msg: "👤 Chamem o jogador 2! Não pode repetir as respostas do primeiro.", cls: "gold" };
+    case "fm-judge":
+      return { msg: `⚖️ Afinal vale ${o.points} pontos`, cls: "" };
+    case "fm-reveal":
+      if (o.won) return { msg: `🎉 ${fm.total} pontos! ${state.teams?.[fm.team]?.name ?? ""} ganha a Ronda Relâmpago!`, cls: "gold" };
+      if (o.done) return { msg: `😬 Ficaram a ${short} pontos dos ${fm.target}. Para o ano há mais!`, cls: "bad" };
+      return o.points > 0 ? { msg: `✅ ${o.points} pontos!`, cls: "good" } : { msg: "❌ 0 pontos", cls: "bad" };
+    default:
+      return { msg: "", cls: "" };
+  }
+}
+
+function renderFmFeedback(fm, prev) {
+  const o = state.lastOutcome;
+  const key = JSON.stringify(o);
+  const { msg, cls } = fmFeedbackFor(o, fm);
+  fmFeedbackEl.textContent = msg;
+  fmFeedbackEl.className = "feedback" + (cls ? " " + cls : "");
+  if (prev && key !== fmLastOutcomeKey && o && !quiet) {
+    fmFeedbackEl.classList.add("pop");
+    switch (o.kind) {
+      case "fm-start":
+      case "fm-player":
+        sfx.reveal();
+        break;
+      case "fm-duplicate":
+        sfx.buzzer();
+        break;
+      case "fm-reveal": {
+        const wasWon = (prev.fastMoney?.total ?? 0) >= fm.target;
+        if (o.won && !wasWon) {
+          sfx.win();
+          burst();
+        } else if (o.points > 0) {
+          sfx.reveal();
+          setTimeout(() => sfx.correct(), 260);
+        } else sfx.wrong();
+        break;
+      }
+      case "fm-judge":
+        sfx.correct();
+        break;
+    }
+  }
+  fmLastOutcomeKey = key;
+}
+
+/* Clock: client-side only (20 s for player 1, 25 s for player 2), ends with the buzzer. */
+
+function renderFmClock() {
+  const left = fmClock.left ?? 0;
+  fmClockEl.textContent = String(left);
+  fmClockEl.classList.toggle("running", !!fmClock.timer);
+  fmClockEl.classList.toggle("low", !!fmClock.timer && left <= 5);
+  fmClockEl.classList.toggle("out", left === 0);
+  fmClockBtn.textContent = fmClock.timer ? "⏸ Parar relógio" : left === 0 ? "↺ Repor relógio" : "⏱ Iniciar relógio";
+}
+
+function fmStopClock() {
+  if (fmClock.timer) clearInterval(fmClock.timer);
+  fmClock.timer = null;
+}
+
+fmClockBtn.addEventListener("click", () => {
+  const fm = state?.fastMoney;
+  if (!fm) return;
+  if (fmClock.timer) {
+    fmStopClock();
+  } else {
+    if (!fmClock.left) fmClock.left = fm.seconds?.[fm.player] ?? 20;
+    else {
+      fmClock.timer = setInterval(() => {
+        fmClock.left = Math.max(0, (fmClock.left ?? 0) - 1);
+        if (fmClock.left === 0) {
+          fmStopClock();
+          sfx.buzzer();
+        } else if (fmClock.left <= 5) sfx.beep(fmClock.left === 1);
+        renderFmClock();
+      }, 1000);
+      fmInputEl.focus();
+    }
+  }
+  renderFmClock();
+});
+
+async function fmRecord(answer) {
+  const fm = state?.fastMoney;
+  if (!fm || busy) return;
+  const q = fmCurrentQuestion(fm);
+  if (q == null) return;
+  fmSelected = null;
+  await hostAction("fm-answer", { question: q, answer });
+  if (state?.lastOutcome?.kind !== "fm-duplicate") fmInputEl.value = "";
+  if (!fmInputEl.disabled) fmInputEl.focus();
+}
+
+fmFormEl.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const answer = fmInputEl.value.trim();
+  if (answer) fmRecord(answer);
+});
+fmPassBtn.addEventListener("click", () => fmRecord(""));
+fmRevealBtn.addEventListener("click", () => {
+  const next = state?.fastMoney && fmNextToReveal(state.fastMoney);
+  if (next) hostAction("fm-reveal", next);
+});
+fmNextPlayerBtn.addEventListener("click", () => hostAction("fm-next-player"));
+fmUndoBtn.addEventListener("click", () => hostAction("undo"));
+fmNewGameBtn.addEventListener("click", () => openSetupForNewGame());
+
+/** Click a cell: empty/unrevealed answer of the current player = (re)answer it; hidden points = reveal; shown = judge. */
+function fmCellClick(cell) {
+  const fm = state?.fastMoney;
+  if (!fm || busy || !cell?.dataset.p) return;
+  const p = Number(cell.dataset.p);
+  const q = Number(cell.dataset.q);
+  const e = fm.rows[q]?.entries[p];
+  if (!e) {
+    if (p === fm.player) {
+      fmSelected = q;
+      fmLastBoardKey = null;
+      renderFastMoney(state);
+      fmInputEl.focus();
+    }
+    return;
+  }
+  if (!e.revealed) return hostAction("fm-reveal", { player: p, question: q });
+  openFmJudge(p, q);
+}
+fmBoardEl.addEventListener("click", (e) => fmCellClick(e.target.closest(".fm-cell")));
+fmBoardEl.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const cell = e.target.closest(".fm-cell");
+  if (cell) {
+    e.preventDefault();
+    fmCellClick(cell);
+  }
+});
+
+function openFmJudge(player, question) {
+  const row = state.fastMoney.rows[question];
+  const e = row.entries[player];
+  fmJudging = { player, question };
+  fmJudgeQEl.textContent = `${question + 1}. ${row.question.pt} — “${e.passed ? "passou" : e.answer}”`;
+  fmJudgeListEl.innerHTML = "";
+  const options = [...row.answers.map((a, i) => ({ i, label: `${a.text.pt}`, pts: a.points })), { i: null, label: "Sem pontos", pts: 0 }];
+  for (const o of options) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "fm-judge-opt" + (o.i === e.slotIndex ? " current" : "");
+    b.innerHTML = `<span>${esc(o.label)}</span><b>${o.pts}</b>`;
+    b.addEventListener("click", async () => {
+      closeFmJudge();
+      await hostAction("fm-judge", { player, question, slotIndex: o.i });
+    });
+    fmJudgeListEl.appendChild(b);
+  }
+  fmJudgeEl.classList.remove("hidden");
+  fmJudgeCloseBtn.focus();
+}
+
+function closeFmJudge() {
+  fmJudging = null;
+  fmJudgeEl.classList.add("hidden");
+}
+fmJudgeCloseBtn.addEventListener("click", closeFmJudge);
+fmJudgeEl.addEventListener("click", (e) => {
+  if (e.target === fmJudgeEl) closeFmJudge();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && fmJudging) closeFmJudge();
+});
+
 /* ---------------- Bootstrap ---------------- */
 
 async function bootstrap() {
   try { cfg = await api("/api/config"); } catch { cfg = null; }
   setHeader();
   makeBulbs();
+  makeSnow();
   syncMute();
   mountRules();
 

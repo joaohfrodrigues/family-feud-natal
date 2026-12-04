@@ -29,9 +29,8 @@
  *    declared draw — winner = null, tie = true (lastOutcome "game-end" carries both).
  *    The TV show would continue with sudden death, but that needs questions beyond
  *    the fixed deck; a draw is deterministic and documented here.
- * 7. FAST MONEY (decision): OUT OF SCOPE for this engine. The bonus round (two
- *    players, five questions, 200-point goal) is a separate phase that can be added
- *    later on top of phase "final"; the REST contract has no endpoints for it yet.
+ * 7. FAST MONEY: the bonus round (two players, five questions, 200-point goal) is
+ *    phase "fastmoney", opened from "final". Its rules live in ./fast-money.ts.
  *
  * 8. HOST CALLS. The host can call a strike ("❌ Falta") without typing anything; in
  *    the steal phase that is a failed steal. After a round ends the host can uncover
@@ -48,6 +47,8 @@
  * hidden match in index order is the most popular). A guess matching only an
  * already-revealed slot is a "duplicate" strike, not a new reveal.
  */
+import { applyFastMoney, pickFastMoney, toFastMoneyView, type FastMoneyAction } from "./fast-money";
+import { answerMatches, normalizeAnswer } from "./match";
 import { MAX_STRIKES, type Bilingual, type EngineError, type GameState, type HostState, type Outcome, type Survey, type Team } from "./types";
 
 // ---------- actions ----------
@@ -64,6 +65,8 @@ export type Action =
       rounds?: number;
       /** Optional injected RNG (e.g. mulberry32(seed)); when given, the deck is shuffled. */
       rng?: () => number;
+      /** Fast Money questions (already shuffled by the caller); the first 5 are kept. */
+      fastMoney?: readonly Survey[];
     }
   | { type: "guess"; answer: string }
   | { type: "steal"; answer: string }
@@ -72,7 +75,8 @@ export type Action =
   | { type: "strike" }
   /** After the round ("reveal"/"final"): show a hidden answer without points; no index = all of them. */
   | { type: "uncover"; index?: number }
-  | { type: "next" };
+  | { type: "next" }
+  | FastMoneyAction;
 
 export type ApplyResult =
   | { ok: true; state: GameState; outcome: Outcome }
@@ -113,59 +117,9 @@ export const shuffleWith = <T>(items: readonly T[], rng: () => number): T[] => {
   return out;
 };
 
-// ---------- answer normalization & matching ----------
+// ---------- answer normalization & matching (src/shared/match.ts) ----------
 
-/**
- * Normalize a spoken/typed answer for comparison: NFD decompose, strip combining
- * marks (diacritics), lowercase, punctuation -> space, collapse whitespace, trim.
- * "Filhós / Coscorões" -> "filhos coscoroes"; "Bacalhau!" -> "bacalhau".
- */
-export const normalizeAnswer = (s: string): string =>
-  s
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "") // strip combining diacritical marks
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-/**
- * Containment only counts when the shorter side has at least this many characters:
- * a 1-2 char spoken guess like "c" must match exactly, not as a substring of anything.
- */
-const MIN_CONTAINMENT = 3;
-
-/** Small words that should not decide a match ("a casa" ~ "Casa dos pais"). PT + EN. */
-const FILLER = new Set([
-  "a", "o", "as", "os", "um", "uma", "uns", "umas", "de", "do", "da", "dos", "das", "e", "em", "no", "na", "nos", "nas",
-  "ao", "aos", "com", "para", "the", "an", "of", "and",
-]);
-
-/** Content words of a normalized string, with a trailing plural "s" dropped ("prendas" ~ "prenda"). */
-const words = (normalized: string): Set<string> =>
-  new Set(
-    normalized
-      .split(" ")
-      .filter((w) => w && !FILLER.has(w))
-      .map((w) => (w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w)),
-  );
-
-const subset = (a: Set<string>, b: Set<string>): boolean => a.size > 0 && [...a].every((w) => b.has(w));
-
-/** Equality, or whole-word containment in either direction for guesses of MIN_CONTAINMENT+ chars, against both languages. */
-const answerMatches = (guess: string, text: Bilingual): boolean => {
-  if (!guess) return false;
-  const gw = words(guess);
-  for (const lang of [text.pt, text.en]) {
-    const n = normalizeAnswer(lang);
-    if (!n) continue;
-    if (n === guess) return true;
-    if (Math.min(n.length, guess.length) < MIN_CONTAINMENT) continue;
-    const aw = words(n);
-    if (subset(gw, aw) || subset(aw, gw)) return true;
-  }
-  return false;
-};
+export { normalizeAnswer };
 
 type Match = { slotIndex: number; duplicate: boolean };
 
@@ -293,6 +247,7 @@ const doNewGame = (action: Extract<Action, { type: "newGame" }>): ApplyResult =>
     winner: null,
     tie: false,
     ...(action.targetScore !== undefined ? { targetScore: action.targetScore } : {}),
+    fastMoneyDeck: pickFastMoney(action.fastMoney),
   };
   const outcome: Outcome = {
     kind: "game-start",
@@ -534,6 +489,13 @@ export const apply = (state: GameState | undefined, action: Action): ApplyResult
     case "next":
       if (!state) return { ok: false, error: { code: "no-game", message: "no such game" } };
       return doNext(state);
+    case "fmStart":
+    case "fmAnswer":
+    case "fmReveal":
+    case "fmJudge":
+    case "fmNextPlayer":
+      if (!state) return { ok: false, error: { code: "no-game", message: "no such game" } };
+      return applyFastMoney(state, action);
   }
 };
 
@@ -545,6 +507,7 @@ export type NewGameOpts = {
   targetScore?: number;
   rounds?: number;
   rng?: () => number;
+  fastMoney?: readonly Survey[];
 };
 
 export const newGame = (deck: readonly Survey[], opts: NewGameOpts): ApplyResult =>
@@ -556,6 +519,7 @@ export const newGame = (deck: readonly Survey[], opts: NewGameOpts): ApplyResult
     ...(opts.targetScore !== undefined ? { targetScore: opts.targetScore } : {}),
     ...(opts.rounds !== undefined ? { rounds: opts.rounds } : {}),
     ...(opts.rng !== undefined ? { rng: opts.rng } : {}),
+    ...(opts.fastMoney !== undefined ? { fastMoney: opts.fastMoney } : {}),
   });
 
 export const guess = (state: GameState, answer: string): ApplyResult => apply(state, { type: "guess", answer });
@@ -595,5 +559,7 @@ export const toHostState = (state: GameState): HostState => {
     roundsPlayed: state.roundsPlayed,
     winner: state.winner,
     canUndo: false,
+    fastMoneyQuestions: state.fastMoneyDeck?.length ?? 0,
+    fastMoney: toFastMoneyView(state),
   };
 };

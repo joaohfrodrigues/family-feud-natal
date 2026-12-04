@@ -10,6 +10,7 @@ src/
   deck/       game data, validated at import time (fails the build if malformed)
     config.json      branding (PT/EN) — safe for the client
     questions.json   the playable deck (curated, PT) — EDIT THIS to add questions
+    fast-money.json  Ronda Relâmpago (Fast Money) questions, same shape; 5 picked per game
     pool.json        ~1,000 surveys machine-translated from the US source CSV (.source/).
                      NOT played: raw material to adapt by hand into questions.json
     index.ts         exports DECK (validated)
@@ -33,7 +34,21 @@ POST /api/game/:id/force-reveal { index }   -> { outcome, state }  host judges a
 POST /api/game/:id/uncover      { index? }  -> { outcome, state }  after the round, no points
 POST /api/game/:id/undo                     -> { outcome: null, state }
 POST /api/game/:id/next                     -> { outcome, state }
+POST /api/game/:id/fm-start     { team? }   -> { outcome, state }  Fast Money, after the game ("final")
+POST /api/game/:id/fm-answer    { question, answer }      current player's answer ("" = pass)
+POST /api/game/:id/fm-reveal    { player, question }      show its points
+POST /api/game/:id/fm-judge     { player, question, slotIndex|null }  host override
+POST /api/game/:id/fm-next-player                         hand over to player 2
 ```
+
+### Ronda Relâmpago (Fast Money)
+
+Offered on the final screen. Two players of the winning team (any team after a
+draw) answer the same 5 questions: player 1 with a 20 s clock while player 2 is
+out of the room, then player 2 with 25 s; player 1's answers are covered on the TV
+until player 2's first reveal. Repeating player 1's answer buzzes. The host reveals
+points one by one ("👀 Revelar pontos" or click an answer) and can click a shown
+answer to change what it counts as. 200 points wins. Rules: `src/shared/fast-money.ts`.
 
 `shuffle` defaults to `true`: the deck is shuffled per game (seeded from the game
 id, injected RNG — the engine stays pure). All errors are

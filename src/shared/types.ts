@@ -33,7 +33,12 @@ export type Team = {
   strikes: number;
 };
 
-export type Phase = "lobby" | "faceoff" | "steal" | "reveal" | "final";
+export type Phase = "lobby" | "faceoff" | "steal" | "reveal" | "final" | "fastmoney";
+
+/** Fast Money (bonus round): questions per game, the two players' clocks, and the goal. */
+export const FAST_MONEY_QUESTIONS = 5;
+export const FAST_MONEY_TARGET = 200;
+export const FAST_MONEY_SECONDS = [20, 25] as const;
 
 export const MAX_STRIKES = 3;
 export const MAX_ANSWERS = 8;
@@ -55,7 +60,10 @@ export type EngineErrorCode =
   | "bad-index"
   | "already-revealed"
   | "invalid-new-game"
-  | "not-first-action";
+  | "not-first-action"
+  | "no-fast-money"
+  | "bad-team"
+  | "fm-locked";
 
 export type EngineError = {
   code: EngineErrorCode;
@@ -101,7 +109,37 @@ export type Outcome =
     }
   | { kind: "advance"; surveyIndex: number; activeTeam: number; roundsPlayed: number }
   | { kind: "game-end"; winner: number | null; tie: boolean; scores: number[] }
-  | { kind: "uncover"; slots: number[] };
+  | { kind: "uncover"; slots: number[] }
+  /** Fast Money: the round opened for `team`. */
+  | { kind: "fm-start"; team: number; questions: number }
+  /** Fast Money: an answer (or a pass) was recorded for `player` on `question`, points still hidden. */
+  | { kind: "fm-answer"; player: number; question: number; passed: boolean }
+  /** Fast Money: player 2 repeated player 1's answer; nothing recorded, they must say another. */
+  | { kind: "fm-duplicate"; question: number; guess: string }
+  /** Fast Money: an answer's points shown. `done` once every answer of both players is shown. */
+  | { kind: "fm-reveal"; player: number; question: number; points: number; total: number; done: boolean; won: boolean }
+  /** Fast Money: host overrode which survey answer (or none) a player's answer counts as. */
+  | { kind: "fm-judge"; player: number; question: number; points: number; total: number }
+  /** Fast Money: player 2's turn begins (player 1's answers get covered). */
+  | { kind: "fm-player"; player: number };
+
+/** One player's answer to one Fast Money question. */
+export type FastMoneyEntry = {
+  /** What the host typed; "" for a pass. */
+  answer: string;
+  /** Survey answer it counts as (auto-matched, or set by the host), null = no points. */
+  slotIndex: number | null;
+  revealed: boolean;
+};
+
+export type FastMoneyState = {
+  /** Team playing the bonus round (index into teams). */
+  team: number;
+  /** 0 = first player, 1 = second player. */
+  player: 0 | 1;
+  /** entries[player][question], null until the host records something. */
+  entries: (FastMoneyEntry | null)[][];
+};
 
 /**
  * Full engine state. Pure data — the engine (src/shared/engine.ts) transitions it
@@ -135,6 +173,10 @@ export type GameState = {
   tie: boolean;
   /** Optional point goal (the TV show's 300-point finish); undefined = play the whole deck. */
   targetScore?: number;
+  /** Questions for the Fast Money bonus round (picked at newGame). Missing on older saved games. */
+  fastMoneyDeck?: Survey[];
+  /** Set while (and after) the bonus round is played. */
+  fastMoney?: FastMoneyState;
 };
 
 // ---------- host view ----------
@@ -173,4 +215,35 @@ export type HostState = {
   winner: number | null;
   /** The worker keeps a history; true when POST /undo has something to undo. */
   canUndo: boolean;
+  /** How many Fast Money questions this game has (0 = the bonus round is unavailable). */
+  fastMoneyQuestions: number;
+  fastMoney: FastMoneyView | null;
+};
+
+export type FastMoneyEntryView = {
+  answer: string;
+  passed: boolean;
+  revealed: boolean;
+  /** Survey answer it counts as; null = no points. Always sent (host screen), the UI hides it until revealed. */
+  slotIndex: number | null;
+  points: number;
+};
+
+export type FastMoneyView = {
+  team: number;
+  player: 0 | 1;
+  /** Sum of the revealed answers' points (both players). */
+  total: number;
+  target: number;
+  /** Player 1's answers are hidden on the TV while player 2 is answering. */
+  coverFirst: boolean;
+  /** Every recorded answer of both players shown and all ten slots filled. */
+  done: boolean;
+  won: boolean;
+  seconds: readonly number[];
+  rows: {
+    question: Bilingual;
+    answers: { text: Bilingual; points: number }[];
+    entries: (FastMoneyEntryView | null)[];
+  }[];
 };

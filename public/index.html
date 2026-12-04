@@ -11,6 +11,8 @@
     <div class="backdrop" aria-hidden="true">
       <div class="sky-layer sky-far"></div>
       <div class="sky-layer sky-near"></div>
+      <div class="snow" id="snow"></div>
+      <div class="garland"></div>
       <div class="burst" id="burst"></div>
     </div>
 
@@ -61,7 +63,50 @@
 
         <aside class="side" id="sideR" aria-label="Equipa da direita"></aside>
       </div>
+
+      <!-- Ronda Relâmpago (Fast Money): replaces the board while phase is "fastmoney" -->
+      <section class="fm hidden" id="fm" aria-label="Ronda Relâmpago">
+        <div class="fm-top">
+          <div class="fm-who">
+            <span class="fm-team" id="fmTeam"></span>
+            <span class="fm-player" id="fmPlayer"></span>
+          </div>
+          <div class="fm-clock" id="fmClock" aria-live="off">20</div>
+          <div class="fm-total" title="Pontos da Ronda Relâmpago">
+            <b id="fmTotal">0</b><span class="fm-target" id="fmTarget">/ 200</span>
+          </div>
+        </div>
+        <div class="fm-frame">
+          <div class="fm-board" id="fmBoard"></div>
+        </div>
+        <p class="feedback" id="fmFeedback" role="status" aria-live="polite"></p>
+        <form class="guessbar" id="fmForm">
+          <button type="button" id="fmPassBtn" class="strike-btn" title="O jogador passou: fica sem resposta">⏭ Passa</button>
+          <label class="sr-only" for="fmInput" id="fmInputLabel">Resposta do jogador</label>
+          <input id="fmInput" type="text" autocomplete="off" placeholder="RESPOSTA DO JOGADOR…" />
+          <button type="submit" id="fmSubmitBtn" class="go-btn" title="Registar resposta">⬆</button>
+        </form>
+        <div class="row controls">
+          <button id="fmClockBtn" type="button">⏱ Iniciar relógio</button>
+          <button id="fmRevealBtn" type="button">👀 Revelar pontos</button>
+          <button id="fmNextPlayerBtn" type="button">👤 Jogador 2</button>
+          <button id="fmUndoBtn" type="button" class="ghost" title="Anular o último passo">↩ Desfazer</button>
+          <button id="fmNewGameBtn" type="button" class="ghost">🎁 Novo jogo</button>
+        </div>
+      </section>
     </main>
+
+    <!-- Host override for a Fast Money answer: which survey answer it counts as -->
+    <div class="rules-modal hidden" id="fmJudge" role="dialog" aria-modal="true" aria-labelledby="fmJudgeTitle">
+      <div class="rules-card">
+        <div class="rules-head">
+          <h2 id="fmJudgeTitle">⚖️ Conta como…</h2>
+          <button id="fmJudgeClose" class="icon-btn" type="button" aria-label="Fechar">✖</button>
+        </div>
+        <p class="fm-judge-q" id="fmJudgeQ"></p>
+        <div class="fm-judge-list" id="fmJudgeList"></div>
+      </div>
+    </div>
 
     <!-- Pre-game homepage: pick team names, optional target score, deck shuffle -->
     <div class="setup" id="setup">
@@ -106,8 +151,12 @@
         <h2 id="finalTitle">🏆</h2>
         <p id="finalMsg"></p>
         <p id="finalRounds" class="dim"></p>
+        <div class="fm-offer hidden" id="fmOffer">
+          <p class="fm-offer-lead">⚡ <strong>Ronda Relâmpago</strong>: dois jogadores, cinco perguntas, 200 pontos para ganhar.</p>
+          <div class="row" id="fmOfferBtns"></div>
+        </div>
         <div class="row">
-          <button id="finalNewGameBtn" type="button">🎁 Novo jogo</button>
+          <button id="finalNewGameBtn" type="button" class="ghost">🎁 Novo jogo</button>
         </div>
       </div>
     </div>
@@ -148,6 +197,11 @@
         <li>
           O jogo acaba depois do número de perguntas escolhido, ou assim que uma equipa atinge o <strong>objetivo de pontos</strong> (se
           foi definido). Ganha quem tiver mais pontos; em caso de empate o jogo é declarado empatado 🤝.
+        </li>
+        <li>
+          <strong>Ronda Relâmpago ⚡</strong> (no fim, opcional): dois jogadores da equipa vencedora respondem às mesmas
+          cinco perguntas. O primeiro tem 20 segundos enquanto o segundo sai da sala; depois o segundo tem 25 segundos e
+          não pode repetir as respostas do primeiro. Se juntos fizerem <strong>200 pontos</strong>, ganham!
         </li>
         <li>
           <strong>Para o anfitrião:</strong> escreve a resposta que ouviste e carrega em Enter. Se a resposta vale mas
