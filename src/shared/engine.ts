@@ -33,10 +33,17 @@
  *    players, five questions, 200-point goal) is a separate phase that can be added
  *    later on top of phase "final"; the REST contract has no endpoints for it yet.
  *
+ * 8. HOST CALLS. The host can call a strike ("❌ Falta") without typing anything; in
+ *    the steal phase that is a failed steal. After a round ends the host can uncover
+ *    the answers nobody found (no points), like on TV.
+ * 9. GAME LENGTH. newGame takes an optional `rounds`: only that many surveys (after
+ *    the shuffle) are played, so a big deck still makes a game of sensible length.
+ *
  * MATCHING. Both the spoken guess and every hidden answer are normalized (lowercase,
  * NFD + strip diacritics, punctuation -> space, collapse whitespace, trim) and a
- * match is equality OR containment in either direction, checked against BOTH the pt
- * and en text of each answer. Among several matching hidden slots the highest-points
+ * match is equality OR whole-word containment in either direction (after dropping
+ * articles/prepositions and a plural "s"), checked against BOTH the pt and en text
+ * of each answer. Words, not substrings: "rato" must not match "Prato". Among several matching hidden slots the highest-points
  * one wins (the deck is sorted by points descending at load time, so the first
  * hidden match in index order is the most popular). A guess matching only an
  * already-revealed slot is a "duplicate" strike, not a new reveal.
@@ -53,12 +60,18 @@ export type Action =
       deck: readonly Survey[];
       teamNames?: string[];
       targetScore?: number;
+      /** Play only this many surveys (after shuffling). Default: the whole deck. */
+      rounds?: number;
       /** Optional injected RNG (e.g. mulberry32(seed)); when given, the deck is shuffled. */
       rng?: () => number;
     }
   | { type: "guess"; answer: string }
   | { type: "steal"; answer: string }
   | { type: "forceReveal"; index: number }
+  /** Host-called miss: a strike in "faceoff", a failed steal in "steal". */
+  | { type: "strike" }
+  /** After the round ("reveal"/"final"): show a hidden answer without points; no index = all of them. */
+  | { type: "uncover"; index?: number }
   | { type: "next" };
 
 export type ApplyResult =
@@ -122,14 +135,34 @@ export const normalizeAnswer = (s: string): string =>
  */
 const MIN_CONTAINMENT = 3;
 
-/** Equality, or containment in either direction for guesses of MIN_CONTAINMENT+ chars, against both languages. */
+/** Small words that should not decide a match ("a casa" ~ "Casa dos pais"). PT + EN. */
+const FILLER = new Set([
+  "a", "o", "as", "os", "um", "uma", "uns", "umas", "de", "do", "da", "dos", "das", "e", "em", "no", "na", "nos", "nas",
+  "ao", "aos", "com", "para", "the", "an", "of", "and",
+]);
+
+/** Content words of a normalized string, with a trailing plural "s" dropped ("prendas" ~ "prenda"). */
+const words = (normalized: string): Set<string> =>
+  new Set(
+    normalized
+      .split(" ")
+      .filter((w) => w && !FILLER.has(w))
+      .map((w) => (w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w)),
+  );
+
+const subset = (a: Set<string>, b: Set<string>): boolean => a.size > 0 && [...a].every((w) => b.has(w));
+
+/** Equality, or whole-word containment in either direction for guesses of MIN_CONTAINMENT+ chars, against both languages. */
 const answerMatches = (guess: string, text: Bilingual): boolean => {
   if (!guess) return false;
+  const gw = words(guess);
   for (const lang of [text.pt, text.en]) {
     const n = normalizeAnswer(lang);
     if (!n) continue;
     if (n === guess) return true;
-    if (Math.min(n.length, guess.length) >= MIN_CONTAINMENT && (n.includes(guess) || guess.includes(n))) return true;
+    if (Math.min(n.length, guess.length) < MIN_CONTAINMENT) continue;
+    const aw = words(n);
+    if (subset(gw, aw) || subset(aw, gw)) return true;
   }
   return false;
 };
@@ -213,7 +246,7 @@ const endRound = (
 };
 
 /** A strike: duplicate or no-match. At MAX_STRIKES the other team may steal. */
-const applyStrike = (state: GameState, guess: string, reason: "no-match" | "duplicate"): { state: GameState; outcome: Outcome } => {
+const applyStrike = (state: GameState, guess: string, reason: "no-match" | "duplicate" | "host"): { state: GameState; outcome: Outcome } => {
   const strikes = strikesOf(state) + 1;
   const outcome: Outcome = { kind: "strike", guess, reason, strikes, maxStrikes: MAX_STRIKES };
   let next = setStrikes(state, strikes);
@@ -235,7 +268,10 @@ const doNewGame = (action: Extract<Action, { type: "newGame" }>): ApplyResult =>
     };
   if (action.targetScore !== undefined && !(Number.isInteger(action.targetScore) && action.targetScore > 0))
     return { ok: false, error: { code: "invalid-new-game", message: "targetScore must be a positive integer" } };
-  const deck = action.rng ? shuffleWith(action.deck, action.rng) : [...action.deck];
+  if (action.rounds !== undefined && !(Number.isInteger(action.rounds) && action.rounds > 0))
+    return { ok: false, error: { code: "invalid-new-game", message: "rounds must be a positive integer" } };
+  const shuffled = action.rng ? shuffleWith(action.deck, action.rng) : [...action.deck];
+  const deck = action.rounds !== undefined ? shuffled.slice(0, action.rounds) : shuffled;
   const teams = makeTeams(action.teamNames);
   const state: GameState = {
     id: action.id,
@@ -246,6 +282,7 @@ const doNewGame = (action: Extract<Action, { type: "newGame" }>): ApplyResult =>
     deck,
     surveyIndex: 0,
     revealed: [],
+    uncovered: [],
     bank: 0,
     teams,
     activeTeam: 0,
@@ -352,6 +389,56 @@ const doForceReveal = (state: GameState, index: number): ApplyResult => {
   return { ok: true, state: { ...next, lastOutcome: outcome }, outcome };
 };
 
+const doStrike = (state: GameState): ApplyResult => {
+  if (state.phase === "faceoff") {
+    const r = applyStrike(state, "", "host");
+    return { ok: true, state: r.state, outcome: r.outcome };
+  }
+  if (state.phase === "steal") {
+    const r = endRound(state, state.activeTeam, "steal-fail", {});
+    return { ok: true, state: r.state, outcome: r.outcome };
+  }
+  return {
+    ok: false,
+    error: {
+      code: "wrong-phase",
+      message: `strike is only allowed in phases "faceoff"/"steal" (now "${state.phase}")`,
+      params: { action: "strike", allowed: "faceoff/steal", now: state.phase },
+    },
+  };
+};
+
+const doUncover = (state: GameState, index: number | undefined): ApplyResult => {
+  if (state.phase !== "reveal" && state.phase !== "final")
+    return {
+      ok: false,
+      error: {
+        code: "wrong-phase",
+        message: `uncover is only allowed in phases "reveal"/"final" (now "${state.phase}")`,
+        params: { action: "uncover", allowed: "reveal/final", now: state.phase },
+      },
+    };
+  const survey = currentSurvey(state);
+  const hidden = survey.answers.map((_, i) => i).filter((i) => !state.revealed.includes(i) && !state.uncovered.includes(i));
+  let slots: number[];
+  if (index === undefined) slots = hidden;
+  else if (!Number.isInteger(index) || index < 0 || index >= survey.answers.length)
+    return {
+      ok: false,
+      error: {
+        code: "bad-index",
+        message: `index must be an integer between 0 and ${survey.answers.length - 1}`,
+        params: { index: String(index), max: String(survey.answers.length - 1) },
+      },
+    };
+  else if (!hidden.includes(index))
+    return { ok: false, error: { code: "already-revealed", message: `slot ${index} is already shown`, params: { index: String(index) } } };
+  else slots = [index];
+  // The outcome is cosmetic: lastOutcome keeps the round-end/game-end result so the banner stays.
+  const outcome: Outcome = { kind: "uncover", slots };
+  return { ok: true, state: { ...state, uncovered: [...state.uncovered, ...slots] }, outcome };
+};
+
 const doNext = (state: GameState): ApplyResult => {
   if (state.phase === "lobby") {
     // Reserved path: starting from a pre-game lobby opens round 0.
@@ -379,6 +466,7 @@ const doNext = (state: GameState): ApplyResult => {
     roundsPlayed,
     bank: 0,
     revealed: [],
+    uncovered: [],
     stealingTeam: null,
     roundWinner: null,
   };
@@ -437,6 +525,12 @@ export const apply = (state: GameState | undefined, action: Action): ApplyResult
     case "forceReveal":
       if (!state) return { ok: false, error: { code: "no-game", message: "no such game" } };
       return doForceReveal(state, action.index);
+    case "strike":
+      if (!state) return { ok: false, error: { code: "no-game", message: "no such game" } };
+      return doStrike(state);
+    case "uncover":
+      if (!state) return { ok: false, error: { code: "no-game", message: "no such game" } };
+      return doUncover(state, action.index);
     case "next":
       if (!state) return { ok: false, error: { code: "no-game", message: "no such game" } };
       return doNext(state);
@@ -449,6 +543,7 @@ export type NewGameOpts = {
   id: string;
   teamNames?: string[];
   targetScore?: number;
+  rounds?: number;
   rng?: () => number;
 };
 
@@ -459,6 +554,7 @@ export const newGame = (deck: readonly Survey[], opts: NewGameOpts): ApplyResult
     deck,
     ...(opts.teamNames !== undefined ? { teamNames: opts.teamNames } : {}),
     ...(opts.targetScore !== undefined ? { targetScore: opts.targetScore } : {}),
+    ...(opts.rounds !== undefined ? { rounds: opts.rounds } : {}),
     ...(opts.rng !== undefined ? { rng: opts.rng } : {}),
   });
 
@@ -466,6 +562,9 @@ export const guess = (state: GameState, answer: string): ApplyResult => apply(st
 export const steal = (state: GameState, answer: string): ApplyResult => apply(state, { type: "steal", answer });
 export const forceReveal = (state: GameState, index: number): ApplyResult => apply(state, { type: "forceReveal", index });
 export const next = (state: GameState): ApplyResult => apply(state, { type: "next" });
+export const strike = (state: GameState): ApplyResult => apply(state, { type: "strike" });
+export const uncover = (state: GameState, index?: number): ApplyResult =>
+  apply(state, index === undefined ? { type: "uncover" } : { type: "uncover", index });
 
 // ---------- host view ----------
 
@@ -480,7 +579,8 @@ export const toHostState = (state: GameState): HostState => {
     question: survey.question,
     slots: survey.answers.map((a, index) => ({
       index,
-      revealed: state.revealed.includes(index),
+      revealed: state.revealed.includes(index) || state.uncovered.includes(index),
+      scored: state.revealed.includes(index),
       text: a.text,
       points: a.points,
     })),
@@ -494,5 +594,6 @@ export const toHostState = (state: GameState): HostState => {
     lastOutcome: state.lastOutcome,
     roundsPlayed: state.roundsPlayed,
     winner: state.winner,
+    canUndo: false,
   };
 };

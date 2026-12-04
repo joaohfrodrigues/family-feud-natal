@@ -73,7 +73,8 @@ export type EngineError = {
  *
  * - "game-start":  newGame opened the first face-off.
  * - "match":       a face-off guess hit a hidden survey answer; slot revealed, points banked.
- * - "strike":      a guess missed (or repeated an already-revealed answer); strikes incremented.
+ * - "strike":      a guess missed (or repeated an already-revealed answer), or the host called
+ *                  a miss (reason "host"); strikes incremented.
  *                  At MAX_STRIKES the phase moves to "steal" (visible via state.phase).
  * - "force-reveal": host judging override revealed a slot without a guess.
  * - "round-end":   the round is over; phase is now "reveal" and roundWinner is set.
@@ -82,11 +83,13 @@ export type EngineError = {
  *                  "force-reveal" (host override completed the board).
  * - "advance":     next() banked the round and opened the next survey with the other team active.
  * - "game-end":    the deck (or target score) is exhausted; phase is now "final".
+ * - "uncover":     after the round, the host showed answers nobody found (no points).
+ *                  Not stored as lastOutcome, so the round/game result stays on screen.
  */
 export type Outcome =
   | { kind: "game-start"; surveyIndex: number; activeTeam: number; teamNames: string[] }
   | { kind: "match"; guess: string; slotIndex: number; points: number; bank: number }
-  | { kind: "strike"; guess: string; reason: "no-match" | "duplicate"; strikes: number; maxStrikes: number }
+  | { kind: "strike"; guess: string; reason: "no-match" | "duplicate" | "host"; strikes: number; maxStrikes: number }
   | { kind: "force-reveal"; slotIndex: number; points: number; bank: number }
   | {
       kind: "round-end";
@@ -97,7 +100,8 @@ export type Outcome =
       guess?: string;
     }
   | { kind: "advance"; surveyIndex: number; activeTeam: number; roundsPlayed: number }
-  | { kind: "game-end"; winner: number | null; tie: boolean; scores: number[] };
+  | { kind: "game-end"; winner: number | null; tie: boolean; scores: number[] }
+  | { kind: "uncover"; slots: number[] };
 
 /**
  * Full engine state. Pure data — the engine (src/shared/engine.ts) transitions it
@@ -113,8 +117,10 @@ export type GameState = {
   deck: Survey[];
   /** 0-based index of the survey being played; stays on the last survey in "final". */
   surveyIndex: number;
-  /** Slot indices of the current survey already revealed. */
+  /** Slot indices of the current survey already revealed (and scored). */
   revealed: number[];
+  /** Slots shown after the round ended, for the audience only: never scored. */
+  uncovered: number[];
   /** Points banked in the current round (sum of revealed answers' points). */
   bank: number;
   teams: Team[];
@@ -135,7 +141,10 @@ export type GameState = {
 
 export type HostSlot = {
   index: number;
+  /** Visible on the board (scored or uncovered after the round). */
   revealed: boolean;
+  /** Revealed during play, so its points counted. */
+  scored: boolean;
   text: Bilingual;
   points: number;
 };
@@ -162,4 +171,6 @@ export type HostState = {
   lastOutcome: Outcome | null;
   roundsPlayed: number;
   winner: number | null;
+  /** The worker keeps a history; true when POST /undo has something to undo. */
+  canUndo: boolean;
 };

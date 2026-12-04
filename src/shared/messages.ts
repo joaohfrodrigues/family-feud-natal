@@ -10,6 +10,8 @@ export const createGameBodySchema = z.object({
   teamNames: z.array(z.string().min(1).max(40)).min(2).max(6).optional(),
   /** Optional point goal (the TV show's 300-point finish); game ends when reached. */
   targetScore: z.number().int().min(1).optional(),
+  /** How many questions to play (after shuffling). Default: the whole deck. */
+  rounds: z.number().int().min(1).max(100).optional(),
   /** Shuffle the survey deck for this game (default true). Pass false for the fixed deck order. */
   shuffle: z.boolean().optional(),
 });
@@ -22,6 +24,11 @@ export const answerBodySchema = z.object({
 export const forceRevealBodySchema = z.object({
   /** Slot index on the current survey board. */
   index: z.number().int().min(0),
+});
+
+export const uncoverBodySchema = z.object({
+  /** Slot to show after the round; leave out to show every remaining answer. */
+  index: z.number().int().min(0).optional(),
 });
 
 export type CreateGameBody = z.infer<typeof createGameBodySchema>;

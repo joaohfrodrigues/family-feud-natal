@@ -41,7 +41,7 @@
           <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
 
           <form class="guessbar" id="answerForm">
-            <button type="button" id="skipBtn" class="skip-btn" title="Limpar a resposta">SKIP</button>
+            <button type="button" id="strikeBtn" class="strike-btn" title="Resposta errada: dar uma falta">❌ Falta</button>
             <label id="answerLabel" class="sr-only" for="answerInput">Resposta dita pela equipa</label>
             <input
               id="answerInput"
@@ -51,13 +51,10 @@
             />
             <button type="submit" id="submitBtn" class="go-btn" title="Submeter resposta">⬆</button>
           </form>
-          <p class="hint">
-            O anfitrião escreve aqui a palavra que a equipa <em>disse em voz alta</em> — não há escrita do lado dos
-            jogadores. Clica num painel azul para o revelar manualmente (julgamento do anfitrião).
-          </p>
-
-          <div class="row">
-            <button id="nextBtn" type="button" class="ghost">⏭ Próxima pergunta</button>
+          <div class="row controls">
+            <button id="undoBtn" type="button" class="ghost" title="Anular o último passo">↩ Desfazer</button>
+            <button id="showRestBtn" type="button" class="ghost hidden">👀 Mostrar respostas</button>
+            <button id="nextBtn" type="button">⏭ Próxima pergunta</button>
             <button id="newGameBtn" type="button" class="ghost">🎁 Novo jogo</button>
           </div>
         </section>
@@ -79,6 +76,10 @@
             <div class="team-inputs" id="teamInputs"></div>
             <button type="button" id="addTeamBtn" class="ghost small">+ Adicionar equipa</button>
           </fieldset>
+          <label class="field" for="roundsInput">
+            Número de perguntas
+            <input id="roundsInput" type="number" min="1" step="1" inputmode="numeric" value="10" />
+          </label>
           <label class="field" for="targetScoreInput">
             Objetivo de pontos (opcional — o jogo acaba quando uma equipa o atinge)
             <input id="targetScoreInput" type="number" min="1" step="1" inputmode="numeric" placeholder="ex.: 300" />
@@ -129,7 +130,7 @@
         ouviu.
       </p>
       <ol>
-        <li><strong>Face-off.</strong> Cada pergunta é jogada por uma só equipa — as equipas alternam a cada pergunta.</li>
+        <li><strong>Vez de jogar.</strong> Cada pergunta é jogada por uma só equipa, e as equipas alternam a cada pergunta.</li>
         <li>
           <strong>Resposta certa</strong> revela o painel e soma os seus pontos ao banco da ronda. Resposta errada ou já
           dita vale uma <strong>falta ❌</strong>.
@@ -145,12 +146,14 @@
           carrega em “⏭ Próxima pergunta”.
         </li>
         <li>
-          O jogo acaba quando o baralho acaba — ou assim que uma equipa atinge o <strong>objetivo de pontos</strong> (se
+          O jogo acaba depois do número de perguntas escolhido, ou assim que uma equipa atinge o <strong>objetivo de pontos</strong> (se
           foi definido). Ganha quem tiver mais pontos; em caso de empate o jogo é declarado empatado 🤝.
         </li>
         <li>
-          <strong>Dica do anfitrião:</strong> clica num painel azul para o revelar manualmente (para respostas
-          equivalentes que não foram ditas ao pé da letra).
+          <strong>Para o anfitrião:</strong> escreve a resposta que ouviste e carrega em Enter. Se a resposta vale mas
+          foi dita por outras palavras, clica no painel certo. Se está errada, carrega em <strong>❌ Falta</strong>.
+          Enganaste-te? <strong>↩ Desfazer</strong> anula o último passo. No fim da ronda, clica nos painéis (ou em
+          👀 Mostrar respostas) para mostrar o que ficou por descobrir, sem dar pontos.
         </li>
       </ol>
     </template>

@@ -10,6 +10,8 @@ import {
   next,
   normalizeAnswer,
   steal,
+  strike,
+  uncover,
   toHostState,
   type ApplyResult,
 } from "./engine";
@@ -401,6 +403,7 @@ describe("toHostState", () => {
         "lastOutcome",
         "roundsPlayed",
         "winner",
+        "canUndo",
       ].sort(),
     );
     expect(view).toMatchObject({
@@ -419,7 +422,7 @@ describe("toHostState", () => {
       winner: null,
     });
     expect(view.slots).toHaveLength(4);
-    expect(view.slots[0]).toEqual({ index: 0, revealed: true, text: { pt: "Gato", en: "Cat" }, points: 40 });
+    expect(view.slots[0]).toEqual({ index: 0, revealed: true, scored: true, text: { pt: "Gato", en: "Cat" }, points: 40 });
     expect(view.slots[1]!.revealed).toBe(false);
     expect(view.teams).toEqual([
       { id: "team-0", name: "Equipa 1", score: 0 },
@@ -431,5 +434,112 @@ describe("toHostState", () => {
   it("uses custom team names", () => {
     const view = toHostState(start(fixture, { teamNames: ["Rodrigues", "Silva"] }).state);
     expect(view.teams.map((t) => t.name)).toEqual(["Rodrigues", "Silva"]);
+  });
+});
+
+// ---------- added after the PR 1 review ----------
+
+describe("whole-word matching", () => {
+  const words: Survey[] = [
+    {
+      id: "w",
+      question: { pt: "Diz algo", en: "Name something" },
+      answers: [
+        { text: { pt: "Prato", en: "Plate" }, points: 40 },
+        { text: { pt: "Casa dos pais", en: "Parents' house" }, points: 30 },
+        { text: { pt: "Prendas", en: "Presents" }, points: 20 },
+        { text: { pt: "Papel de embrulho", en: "Wrapping paper" }, points: 10 },
+      ],
+    },
+  ];
+
+  it("does not match a word hidden inside another word", () => {
+    const { state } = start(words);
+    expect(findMatch(state, "rato")).toBeNull(); // inside "prato"
+    expect(findMatch(state, "pai")).toEqual({ slotIndex: 1, duplicate: false }); // "pais" minus plural s
+  });
+
+  it("ignores articles and plural s", () => {
+    const { state } = start(words);
+    expect(findMatch(state, "a casa")).toEqual({ slotIndex: 1, duplicate: false });
+    expect(findMatch(state, "uma prenda")).toEqual({ slotIndex: 2, duplicate: false });
+    expect(findMatch(state, "o papel")).toEqual({ slotIndex: 3, duplicate: false });
+  });
+
+  it("matches a longer sentence that contains the answer", () => {
+    const { state } = start(words);
+    expect(findMatch(state, "o papel de embrulho todo rasgado")).toEqual({ slotIndex: 3, duplicate: false });
+  });
+});
+
+describe("host strike", () => {
+  it("adds a strike in the face-off and opens the steal at the third", () => {
+    let s = start().state;
+    const r = ok(strike(s));
+    expect(r.outcome).toMatchObject({ kind: "strike", reason: "host", strikes: 1 });
+    s = ok(strike(ok(strike(r.state)).state)).state;
+    expect(s.phase).toBe("steal");
+    expect(s.stealingTeam).toBe(1);
+  });
+
+  it("is a failed steal in the steal phase", () => {
+    let s = ok(guess(start().state, "gato")).state;
+    s = strikeOut(s);
+    const r = ok(strike(s));
+    expect(r.outcome).toMatchObject({ kind: "round-end", cause: "steal-fail", roundWinner: 0, bank: 40 });
+  });
+
+  it("is rejected after the round", () => {
+    const s = ok(forceReveal(ok(forceReveal(ok(forceReveal(ok(forceReveal(start().state, 0)).state, 1)).state, 2)).state, 3)).state;
+    expect(s.phase).toBe("reveal");
+    const r = strike(s);
+    expect(r.ok).toBe(false);
+  });
+});
+
+describe("uncover after the round", () => {
+  const roundOver = (): GameState => strikeOut(ok(guess(start().state, "gato")).state, MAX_STRIKES);
+
+  it("shows the answers nobody found without scoring them", () => {
+    const s = ok(steal(roundOver(), "nada")).state; // steal fails, team 0 keeps 40
+    const one = ok(uncover(s, 2));
+    expect(one.outcome).toEqual({ kind: "uncover", slots: [2] });
+    expect(one.state.bank).toBe(40);
+    expect(one.state.lastOutcome).toMatchObject({ kind: "round-end" }); // banner stays
+    const view = toHostState(one.state);
+    expect(view.slots[2]).toMatchObject({ revealed: true, scored: false });
+    const all = ok(uncover(one.state));
+    expect(all.outcome).toEqual({ kind: "uncover", slots: [1, 3] });
+    expect(toHostState(all.state).slots.every((x) => x.revealed)).toBe(true);
+    // the bank still only holds what was found, and next() clears the board
+    const n = ok(next(all.state)).state;
+    expect(n.teams[0]!.score).toBe(40);
+    expect(n.uncovered).toEqual([]);
+  });
+
+  it("is only allowed once the round is over", () => {
+    const r = uncover(start().state, 1);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error.code).toBe("wrong-phase");
+  });
+
+  it("rejects a slot that is already visible", () => {
+    const s = ok(steal(roundOver(), "nada")).state;
+    const r = uncover(s, 0);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error.code).toBe("already-revealed");
+  });
+});
+
+describe("rounds", () => {
+  it("plays only the requested number of surveys", () => {
+    const { state } = start(DECK, { rounds: 3, rng: mulberry32(7) });
+    expect(state.deck).toHaveLength(3);
+    expect(toHostState(state).totalSurveys).toBe(3);
+  });
+
+  it("rejects a non-positive rounds value", () => {
+    const r = newGame(fixture, { id: "g", rounds: 0 });
+    expect(r.ok).toBe(false);
   });
 });
