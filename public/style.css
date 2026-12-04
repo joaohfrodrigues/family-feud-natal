@@ -180,7 +180,7 @@ body {
   color: rgba(255, 255, 255, 0.28);
   overflow: hidden;
 }
-.team .tname { font-size: 15px; font-weight: 700; opacity: 0.92; margin-bottom: 4px; overflow-wrap: anywhere; }
+.team .tname { font-size: clamp(17px, 1.8vw, 24px); font-weight: 700; opacity: 0.92; margin-bottom: 4px; overflow-wrap: anywhere; }
 .team .tscore { font-size: clamp(30px, 4vw, 46px); color: #fff; display: inline-block; font-weight: 800; }
 .team.active {
   border-color: var(--gold);
@@ -256,7 +256,7 @@ body {
   margin: 12px 0 0;
   text-shadow: 0 0 14px rgba(255, 60, 60, 0.65);
 }
-.strikes .slabel { font-size: 14px; letter-spacing: 1px; opacity: 0.85; margin-left: 8px; }
+.strikes .slabel { font-size: 18px; letter-spacing: 1px; opacity: 0.85; margin-left: 8px; }
 .strikes.shake { animation: shake 0.45s ease, strike-pop 0.45s ease; }
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
@@ -385,7 +385,7 @@ body {
   margin-top: 12px;
   align-items: stretch;
 }
-.skip-btn,
+.strike-btn,
 .go-btn {
   background: linear-gradient(var(--blue-hi), var(--blue));
   border: 2px solid rgba(255, 255, 255, 0.45);
@@ -393,7 +393,7 @@ body {
   border-radius: 10px;
   font-weight: 800;
 }
-.skip-btn { padding: 0 22px; font-size: 16px; letter-spacing: 0.08em; }
+.strike-btn { padding: 0 20px; font-size: clamp(16px, 1.8vw, 20px); background: linear-gradient(#e0524f, #b3261e); white-space: nowrap; }
 .go-btn { width: 58px; font-size: 24px; }
 #answerInput {
   flex: 1;
@@ -413,7 +413,11 @@ body {
   border-color: var(--gold);
   box-shadow: 0 0 16px rgba(255, 210, 62, 0.5);
 }
-.hint { text-align: center; font-size: 13px; opacity: 0.6; margin-top: 8px; }
+/* Answers shown after the round (no points): dimmer than the ones the teams found. */
+.slot.revealed.missed { background: linear-gradient(#24344d, #1a2840); border-color: rgba(255, 255, 255, 0.25); }
+.slot.revealed.missed .ans, .slot.revealed.missed .pts { opacity: 0.75; }
+.slot.uncoverable { cursor: pointer; }
+.row.controls { margin-top: 12px; }
 .sr-only {
   position: absolute;
   width: 1px; height: 1px;

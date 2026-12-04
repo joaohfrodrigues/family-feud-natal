@@ -5,7 +5,10 @@
  *   GET  /api/game/:id                   -> state
  *   POST /api/game/:id/guess   {answer}  -> { outcome, state }   (phase "faceoff")
  *   POST /api/game/:id/steal   {answer}  -> { outcome, state }   (phase "steal")
+ *   POST /api/game/:id/strike            -> { outcome, state }   (host-called miss)
  *   POST /api/game/:id/force-reveal {index} -> { outcome, state }
+ *   POST /api/game/:id/uncover {index?}  -> { outcome, state }   (after the round, no points)
+ *   POST /api/game/:id/undo              -> { outcome: null, state }
  *   POST /api/game/:id/next              -> { outcome, state }
  *   GET  /api/config                     -> { title, tagline, familyName, finalMessage } (bilingual)
  *   GET  /api/surveys                    -> { surveys } (host-only: deck size on the setup screen)
@@ -124,6 +127,8 @@ async function api(path, { method, body } = {}) {
 const PHASE_PT = { lobby: "lobby", faceoff: "face-off", steal: "roubo", reveal: "revelação", final: "final" };
 const ACTION_PT = {
   guess: "Dar uma resposta",
+  strike: "Dar uma falta",
+  uncover: "Mostrar as respostas",
   steal: "Tentar o roubo",
   "force-reveal": "Revelar um painel manualmente",
   next: "Avançar para a próxima pergunta",
@@ -159,6 +164,8 @@ function errPt(err) {
       return "Configuração inválida para o novo jogo (verifica os nomes das equipas e o objetivo de pontos).";
     case "not-first-action":
       return "Só é possível criar um novo jogo uma vez — usa o botão 🎁 Novo jogo.";
+    case "nothing-to-undo":
+      return "Não há nada para desfazer.";
     case "invalid-json":
       return "O pedido enviado não é JSON válido.";
     case "validation":
@@ -185,6 +192,8 @@ const displayed = {}; // tweened values: "bank", "score:<teamId>"
 let teamsKey = null;
 const teamEls = new Map();
 let lastBoardKey = null;
+let lastMissed = new Set(); // slots already shown after the round (so only new ones flip)
+let quiet = false; // true while applying an undo: no sound/confetti replay
 let lastQKey = null;
 let lastOutcomeKey = null;
 let prevStrikes = 0;
@@ -193,8 +202,8 @@ let typeTimer = null;
 const sig = (s) =>
   JSON.stringify([
     s.id, s.phase, s.surveyIndex, s.strikes, s.bank, s.activeTeam, s.stealingTeam,
-    s.roundWinner, s.lastOutcome, s.roundsPlayed, s.winner,
-    s.slots?.map((x) => [x.index, x.revealed, x.points]),
+    s.roundWinner, s.lastOutcome, s.roundsPlayed, s.winner, s.canUndo,
+    s.slots?.map((x) => [x.index, x.revealed, x.scored, x.points]),
   ]);
 
 const PHASE_LABEL = {
@@ -222,7 +231,9 @@ const qEl = $("#question");
 const boardEl = $("#board");
 const fbEl = $("#feedback");
 const formEl = $("#answerForm");
-const skipBtn = $("#skipBtn");
+const strikeBtn = $("#strikeBtn");
+const undoBtn = $("#undoBtn");
+const showRestBtn = $("#showRestBtn");
 const inputEl = $("#answerInput");
 const submitBtn = $("#submitBtn");
 const answerLabelEl = $("#answerLabel");
@@ -243,6 +254,7 @@ const setupFormEl = $("#setupForm");
 const teamInputsEl = $("#teamInputs");
 const addTeamBtn = $("#addTeamBtn");
 const targetScoreInputEl = $("#targetScoreInput");
+const roundsInputEl = $("#roundsInput");
 const shuffleInputEl = $("#shuffleInput");
 const setupFeedbackEl = $("#setupFeedback");
 const resumeBtn = $("#resumeBtn");
@@ -443,7 +455,8 @@ function renderQuestion() {
 }
 
 function renderBoard() {
-  const key = `${state.surveyIndex}:` + (state.slots ?? []).map((s) => (s.revealed ? "1" : "0")).join("");
+  const roundOver = state.phase === "reveal" || state.phase === "final";
+  const key = `${state.surveyIndex}:${roundOver}:` + (state.slots ?? []).map((s) => (s.revealed ? (s.scored ? "1" : "2") : "0")).join("");
   if (key === lastBoardKey) return;
   lastBoardKey = key;
   const lo = state.lastOutcome;
@@ -451,9 +464,10 @@ function renderBoard() {
   const flipIdx = lo && (REVEAL_KINDS.has(lo.kind) || (lo.kind === "round-end" && lo.slotIndex != null)) ? lo.slotIndex : null;
   boardEl.innerHTML = (state.slots ?? [])
     .map((s, pos) => {
-      const flip = s.revealed && s.index === flipIdx;
+      const missed = s.revealed && s.scored === false;
+      const flip = s.revealed && (s.index === flipIdx || (missed && !lastMissed.has(s.index)));
       return `
-      <div class="slot ${s.revealed ? "revealed" : ""}${flip ? " flip-in" : ""}"
+      <div class="slot ${s.revealed ? "revealed" : ""}${missed ? " missed" : ""}${flip ? " flip-in" : ""}${!s.revealed && roundOver ? " uncoverable" : ""}"
            data-index="${s.index}" role="button" tabindex="0"
            aria-label="${s.revealed ? esc(s.text.pt) : "Resposta " + (pos + 1) + " por revelar"}">
         ${
@@ -464,6 +478,7 @@ function renderBoard() {
       </div>`;
     })
     .join("");
+  lastMissed = new Set((state.slots ?? []).filter((s) => s.revealed && s.scored === false).map((s) => s.index));
 }
 
 function renderBank(prev) {
@@ -499,6 +514,8 @@ function feedbackFor(o) {
       return { msg: `🥷 Roubo conseguido! “${slotText(o.slotIndex)}” — ${o.points} pontos!`, cls: "good" };
     }
     case "strike":
+      if ((o.strikes ?? 0) >= (state.maxStrikes ?? 3) && state.stealingTeam != null)
+        return { msg: `❌ 3 faltas! ${teamName(state.stealingTeam)} pode roubar com uma resposta 🥷`, cls: "bad" };
       return { msg: `❌ Falta! (${o.strikes ?? state.strikes}/${state.maxStrikes})`, cls: "bad" };
     case "steal-fail":
       return { msg: "❌ A tentativa de roubo falhou!", cls: "bad" };
@@ -529,7 +546,7 @@ function renderFeedback(prev) {
   const { msg, cls } = feedbackFor(o);
   fbEl.textContent = msg;
   fbEl.className = "feedback" + (cls ? " " + cls : "");
-  if (prev && key !== lastOutcomeKey && o) {
+  if (prev && key !== lastOutcomeKey && o && !quiet) {
     fbEl.classList.add("pop");
     switch (o.kind) {
       case "match":
@@ -561,15 +578,23 @@ function renderControls() {
     return;
   }
   const canAnswer = state.phase === "faceoff" || state.phase === "steal";
+  const roundOver = state.phase === "reveal";
   inputEl.disabled = !canAnswer || busy;
   submitBtn.disabled = !canAnswer || busy;
+  strikeBtn.disabled = !canAnswer || busy;
+  strikeBtn.textContent = state.phase === "steal" ? "❌ Roubo falhado" : "❌ Falta";
+  undoBtn.disabled = !state.canUndo || busy;
+  nextBtn.disabled = !roundOver || busy;
+  const anyHidden = (state.slots ?? []).some((s) => !s.revealed);
+  showRestBtn.classList.toggle("hidden", !(roundOver || state.phase === "final") || !anyHidden);
+  showRestBtn.disabled = busy;
   answerLabelEl.textContent =
     state.phase === "steal" ? "Resposta dita pela equipa (roubo 🥷)" : "Resposta dita pela equipa";
   submitBtn.textContent = "⬆";
   submitBtn.title = state.phase === "steal" ? "Submeter roubo" : "Submeter resposta";
   inputEl.placeholder = canAnswer
     ? (state.phase === "steal" ? "RESPOSTA DO ROUBO…" : "RESPOSTA DITA PELA EQUIPA…")
-    : "FASE DE REVELAÇÃO: CLICA NUM PAINEL AZUL…";
+    : "RONDA TERMINADA: ⏭ PRÓXIMA PERGUNTA";
 }
 
 function renderFinal() {
@@ -651,19 +676,20 @@ addTeamBtn.addEventListener("click", () => {
 });
 
 /** Client-side PT validation of the setup form (mirrors createGameBodySchema limits). */
-function validateSetup(names, targetRaw) {
+function validateSetup(names, targetRaw, roundsRaw) {
   if (names.length < 2) return "São precisas pelo menos 2 equipas.";
   if (names.length > 6) return "No máximo 6 equipas.";
   if (names.some((n) => !n.trim())) return "Todas as equipas precisam de um nome.";
   if (new Set(names.map((n) => n.trim())).size !== names.length) return "Os nomes das equipas têm de ser diferentes.";
   if (names.some((n) => n.trim().length > 40)) return "Cada nome pode ter no máximo 40 caracteres.";
+  if (!/^\d+$/.test(roundsRaw) || Number(roundsRaw) < 1) return "O número de perguntas tem de ser pelo menos 1.";
   if (targetRaw !== "" && (!/^\d+$/.test(targetRaw) || Number(targetRaw) < 1))
     return "O objetivo de pontos tem de ser um número inteiro positivo (ex.: 300).";
   return null;
 }
 
 function resetRenderCaches() {
-  teamsKey = null; lastBoardKey = null; lastQKey = null; lastOutcomeKey = null; prevStrikes = 0;
+  teamsKey = null; lastBoardKey = null; lastMissed = new Set(); lastQKey = null; lastOutcomeKey = null; prevStrikes = 0;
   for (const k of Object.keys(displayed)) delete displayed[k];
 }
 
@@ -672,7 +698,8 @@ async function startGameFromSetup(e) {
   if (busy) return;
   const names = teamNames.map((n) => n.trim());
   const targetRaw = targetScoreInputEl.value.trim();
-  const verr = validateSetup(names, targetRaw);
+  const roundsRaw = roundsInputEl.value.trim();
+  const verr = validateSetup(names, targetRaw, roundsRaw);
   if (verr) {
     setupFeedbackEl.textContent = "⚠️ " + verr;
     setupFeedbackEl.className = "feedback bad pop";
@@ -681,7 +708,7 @@ async function startGameFromSetup(e) {
   setBusy(true);
   setupFeedbackEl.textContent = "";
   try {
-    const body = { teamNames: names, shuffle: shuffleInputEl.checked };
+    const body = { teamNames: names, shuffle: shuffleInputEl.checked, rounds: Number(roundsRaw) };
     if (targetRaw !== "") body.targetScore = Number(targetRaw);
     const r = await api("/api/game", { method: "POST", body });
     gameId = r.id;
@@ -731,8 +758,24 @@ async function refresh() {
 
 async function act(path, body) {
   const res = await api(`/api/game/${gameId}/${path}`, { method: "POST", body: body ?? {} });
-  if (res?.state) applyState(res.state);
-  await refresh(); // immediate re-sync after every action
+  if (res?.state) {
+    quiet = path === "undo";
+    try { applyState(res.state); } finally { quiet = false; }
+  }
+}
+
+/** Run one host action with the busy lock and PT error feedback. */
+async function hostAction(path, body) {
+  if (busy || !state) return;
+  setBusy(true);
+  try {
+    await act(path, body);
+  } catch (err) {
+    fbEl.textContent = "⚠️ " + errPt(err);
+    fbEl.className = "feedback bad pop";
+  } finally {
+    setBusy(false);
+  }
 }
 
 function setBusy(v) {
@@ -742,10 +785,13 @@ function setBusy(v) {
   resumeBtn.disabled = v;
 }
 
-skipBtn.addEventListener("click", () => {
+strikeBtn.addEventListener("click", async () => {
+  await hostAction("strike");
   inputEl.value = "";
-  inputEl.focus();
+  if (!inputEl.disabled) inputEl.focus();
 });
+undoBtn.addEventListener("click", () => hostAction("undo"));
+showRestBtn.addEventListener("click", () => hostAction("uncover", {}));
 
 formEl.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -765,19 +811,13 @@ formEl.addEventListener("submit", async (e) => {
   }
 });
 
+/** Click on a hidden panel: during play it is a host-judged match (points); after the round it only shows it. */
 async function forceReveal(index) {
   if (busy || !state) return;
   const slot = state.slots?.find((s) => s.index === index);
   if (!slot || slot.revealed) return;
-  setBusy(true);
-  try {
-    await act("force-reveal", { index });
-  } catch (err) {
-    fbEl.textContent = "⚠️ " + errPt(err);
-    fbEl.className = "feedback bad pop";
-  } finally {
-    setBusy(false);
-  }
+  if (state.phase === "reveal" || state.phase === "final") return hostAction("uncover", { index });
+  return hostAction("force-reveal", { index });
 }
 
 boardEl.addEventListener("click", (e) => {
@@ -793,14 +833,7 @@ boardEl.addEventListener("keydown", (e) => {
   }
 });
 
-nextBtn.addEventListener("click", async () => {
-  if (busy) return;
-  setBusy(true);
-  try { await act("next"); } catch (err) {
-    fbEl.textContent = "⚠️ " + errPt(err);
-    fbEl.className = "feedback bad pop";
-  } finally { setBusy(false); }
-});
+nextBtn.addEventListener("click", () => hostAction("next"));
 
 /** "Novo jogo" goes back to the setup homepage (team names, target score, shuffle). */
 function openSetupForNewGame() {
@@ -864,6 +897,8 @@ async function bootstrap() {
   try {
     const s = await api("/api/surveys");
     setupDeckEl.textContent = `🎁 ${s.surveys.length} perguntas no baralho`;
+    roundsInputEl.max = String(s.surveys.length);
+    if (Number(roundsInputEl.value) > s.surveys.length) roundsInputEl.value = String(s.surveys.length);
   } catch { setupDeckEl.textContent = ""; }
   renderTeamInputs();
 
