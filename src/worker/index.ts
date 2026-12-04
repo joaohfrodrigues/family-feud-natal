@@ -1,9 +1,13 @@
 import { CONFIG } from "../deck/config";
-import { DECK } from "../deck";
+import { DECK, FAST_MONEY_DECK } from "../deck";
 import { hashSeed, mulberry32, shuffleWith, type Action } from "../shared/engine";
 import {
   answerBodySchema,
   createGameBodySchema,
+  fmAnswerBodySchema,
+  fmJudgeBodySchema,
+  fmRevealBodySchema,
+  fmStartBodySchema,
   forceRevealBodySchema,
   parseJsonBody,
   uncoverBodySchema,
@@ -37,7 +41,7 @@ const respond = (r: RoomResult): Response => {
   return jsonError(r.error.code === "unknown-game" ? 404 : 409, r.error);
 };
 
-const OPS = ["guess", "steal", "strike", "force-reveal", "uncover", "undo", "next"] as const;
+const OPS = ["guess", "steal", "strike", "force-reveal", "uncover", "undo", "next", "fm-start", "fm-answer", "fm-reveal", "fm-judge", "fm-next-player"] as const;
 const GAME_PATH = new RegExp(`^/api/game/([A-Za-z0-9_-]{1,64})(?:/(${OPS.join("|")}))?$`);
 
 export default {
@@ -64,6 +68,8 @@ export default {
         ...(body.data.teamNames !== undefined ? { teamNames: body.data.teamNames } : {}),
         ...(body.data.targetScore !== undefined ? { targetScore: body.data.targetScore } : {}),
         ...(body.data.rounds !== undefined ? { rounds: body.data.rounds } : {}),
+        // Fast Money questions are always shuffled (a different 5 each game).
+        fastMoney: shuffleWith(FAST_MONEY_DECK, mulberry32(hashSeed(`fm:${id}`))),
       });
       if (!result.ok) return jsonError(400, result.error);
       return Response.json({ id }, { status: 201, headers: noStore });
@@ -105,6 +111,33 @@ export default {
           break;
         case "next":
           action = { type: "next" };
+          break;
+        case "fm-start": {
+          const body = await parseJsonBody(request, fmStartBodySchema);
+          if (!body.ok) return jsonError(400, body.error);
+          action = body.data.team === undefined ? { type: "fmStart" } : { type: "fmStart", team: body.data.team };
+          break;
+        }
+        case "fm-answer": {
+          const body = await parseJsonBody(request, fmAnswerBodySchema);
+          if (!body.ok) return jsonError(400, body.error);
+          action = { type: "fmAnswer", question: body.data.question, answer: body.data.answer };
+          break;
+        }
+        case "fm-reveal": {
+          const body = await parseJsonBody(request, fmRevealBodySchema);
+          if (!body.ok) return jsonError(400, body.error);
+          action = { type: "fmReveal", player: body.data.player, question: body.data.question };
+          break;
+        }
+        case "fm-judge": {
+          const body = await parseJsonBody(request, fmJudgeBodySchema);
+          if (!body.ok) return jsonError(400, body.error);
+          action = { type: "fmJudge", player: body.data.player, question: body.data.question, slotIndex: body.data.slotIndex };
+          break;
+        }
+        case "fm-next-player":
+          action = { type: "fmNextPlayer" };
           break;
         case "undo":
           return respond(await room.undo());

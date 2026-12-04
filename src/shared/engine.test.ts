@@ -404,6 +404,8 @@ describe("toHostState", () => {
         "roundsPlayed",
         "winner",
         "canUndo",
+        "fastMoneyQuestions",
+        "fastMoney",
       ].sort(),
     );
     expect(view).toMatchObject({

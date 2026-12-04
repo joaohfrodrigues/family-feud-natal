@@ -1,0 +1,252 @@
+{
+  "surveys": [
+    {
+      "id": "fm01",
+      "question": {
+        "pt": "Diz uma coisa que se pendura na árvore de Natal",
+        "en": "Name something you hang on a Christmas tree"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Bolas",
+            "en": "Baubles"
+          },
+          "points": 45
+        },
+        {
+          "text": {
+            "pt": "Luzes",
+            "en": "Lights"
+          },
+          "points": 22
+        },
+        {
+          "text": {
+            "pt": "Estrela",
+            "en": "Star"
+          },
+          "points": 12
+        },
+        {
+          "text": {
+            "pt": "Fitas",
+            "en": "Tinsel"
+          },
+          "points": 9
+        },
+        {
+          "text": {
+            "pt": "Bengalas de doce",
+            "en": "Candy canes"
+          },
+          "points": 6
+        },
+        {
+          "text": {
+            "pt": "Anjos",
+            "en": "Angels"
+          },
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "fm02",
+      "question": {
+        "pt": "Diz um doce que não pode faltar na mesa de Natal",
+        "en": "Name a sweet that must be on the Christmas table"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Bolo-rei",
+            "en": "King cake"
+          },
+          "points": 38
+        },
+        {
+          "text": {
+            "pt": "Rabanadas",
+            "en": "French toast"
+          },
+          "points": 27
+        },
+        {
+          "text": {
+            "pt": "Sonhos",
+            "en": "Doughnut puffs"
+          },
+          "points": 12
+        },
+        {
+          "text": {
+            "pt": "Aletria",
+            "en": "Sweet vermicelli"
+          },
+          "points": 10
+        },
+        {
+          "text": {
+            "pt": "Filhós",
+            "en": "Fritters"
+          },
+          "points": 8
+        },
+        {
+          "text": {
+            "pt": "Arroz doce",
+            "en": "Rice pudding"
+          },
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "fm03",
+      "question": {
+        "pt": "Diz uma prenda que se dá a uma avó",
+        "en": "Name a present you give a grandmother"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Roupão",
+            "en": "Bathrobe"
+          },
+          "points": 28
+        },
+        {
+          "text": {
+            "pt": "Perfume",
+            "en": "Perfume"
+          },
+          "points": 24
+        },
+        {
+          "text": {
+            "pt": "Chinelos",
+            "en": "Slippers"
+          },
+          "points": 16
+        },
+        {
+          "text": {
+            "pt": "Lenço",
+            "en": "Scarf"
+          },
+          "points": 13
+        },
+        {
+          "text": {
+            "pt": "Fotografias",
+            "en": "Photos"
+          },
+          "points": 11
+        },
+        {
+          "text": {
+            "pt": "Flores",
+            "en": "Flowers"
+          },
+          "points": 8
+        }
+      ]
+    },
+    {
+      "id": "fm04",
+      "question": {
+        "pt": "Diz uma coisa que se faz depois da ceia de Natal",
+        "en": "Name something people do after Christmas Eve dinner"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Abrir prendas",
+            "en": "Open presents"
+          },
+          "points": 44
+        },
+        {
+          "text": {
+            "pt": "Ir à missa",
+            "en": "Go to mass"
+          },
+          "points": 18
+        },
+        {
+          "text": {
+            "pt": "Jogar às cartas",
+            "en": "Play cards"
+          },
+          "points": 14
+        },
+        {
+          "text": {
+            "pt": "Dormir",
+            "en": "Sleep"
+          },
+          "points": 10
+        },
+        {
+          "text": {
+            "pt": "Ver televisão",
+            "en": "Watch TV"
+          },
+          "points": 8
+        },
+        {
+          "text": {
+            "pt": "Lavar a loiça",
+            "en": "Do the dishes"
+          },
+          "points": 6
+        }
+      ]
+    },
+    {
+      "id": "fm05",
+      "question": {
+        "pt": "Diz uma coisa que o Pai Natal traz consigo",
+        "en": "Name something Santa brings with him"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Saco de prendas",
+            "en": "Sack of presents"
+          },
+          "points": 40
+        },
+        {
+          "text": {
+            "pt": "Renas",
+            "en": "Reindeer"
+          },
+          "points": 25
+        },
+        {
+          "text": {
+            "pt": "Trenó",
+            "en": "Sleigh"
+          },
+          "points": 18
+        },
+        {
+          "text": {
+            "pt": "Gorro",
+            "en": "Hat"
+          },
+          "points": 9
+        },
+        {
+          "text": {
+            "pt": "Duendes",
+            "en": "Elves"
+          },
+          "points": 8
+        }
+      ]
+    }
+  ]
+}

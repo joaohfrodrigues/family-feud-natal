@@ -37,9 +37,9 @@ export const parseConfig = (data: unknown): DeckConfig => {
 /**
  * Validate questions.json and normalize: answers sorted by points descending.
  */
-export const parseDeck = (data: unknown): Survey[] => {
+export const parseDeck = (data: unknown, file = "src/deck/questions.json"): Survey[] => {
   const r = deckSchema.safeParse(data);
-  if (!r.success) throw new Error(`Invalid src/deck/questions.json: ${z.prettifyError(r.error)}`);
+  if (!r.success) throw new Error(`Invalid ${file}: ${z.prettifyError(r.error)}`);
   return r.data.surveys.map((s) => ({
     ...s,
     answers: [...s.answers].sort((a, b) => b.points - a.points),
