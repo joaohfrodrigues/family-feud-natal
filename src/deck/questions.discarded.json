@@ -1,0 +1,2052 @@
+{
+  "generatedAt": "2026-12-03T17:30:40.204Z",
+  "note": "Surveys rated 0-2 — excluded from play. Full data kept here so any entry can be restored.",
+  "surveys": [
+    {
+      "id": "q305",
+      "question": {
+        "pt": "Diz uma empresa que usa um animal no seu logotipo.",
+        "en": "Name A Company That Uses An Animal In Its Logo."
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Leão da MGM",
+            "en": "MGM Lion"
+          },
+          "points": 20
+        },
+        {
+          "text": {
+            "pt": "Tigre da Exxon",
+            "en": "Exxon Tiger"
+          },
+          "points": 17
+        },
+        {
+          "text": {
+            "pt": "Águia da Budweiser",
+            "en": "Budweiser Eagle"
+          },
+          "points": 15
+        },
+        {
+          "text": {
+            "pt": "Coelhinho da Energizer",
+            "en": "Energizer Bunny"
+          },
+          "points": 13
+        },
+        {
+          "text": {
+            "pt": "Cão da RCA",
+            "en": "RCA dog"
+          },
+          "points": 11
+        },
+        {
+          "text": {
+            "pt": "Rato da Walt Disney",
+            "en": "Walt Disney Mouse"
+          },
+          "points": 11
+        }
+      ],
+      "_quality": {
+        "score": 2,
+        "checks": {
+          "surveyed": true,
+          "theme": 0,
+          "cleanPt": true,
+          "distinct": false,
+          "plausible": true
+        },
+        "reasons": [
+          "theme: US pop-culture / odd premise (0/2)",
+          "answers not distinct: same-category answers: Leão da MGM / Tigre da Exxon"
+        ]
+      }
+    },
+    {
+      "id": "q403",
+      "question": {
+        "pt": "Diz algo sobre o Ursinho Pooh (Winnie the Pooh) que é diferente dos ursos de verdade.",
+        "en": "Name Something About Winnie The Pooh That Is Different From Real Bears."
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Fala",
+            "en": "Can Talk"
+          },
+          "points": 40
+        },
+        {
+          "text": {
+            "pt": "Usa camisa",
+            "en": "Wears A Shirt"
+          },
+          "points": 23
+        },
+        {
+          "text": {
+            "pt": "É amarelo/laranja",
+            "en": "He’s Yellow/Orange"
+          },
+          "points": 11
+        },
+        {
+          "text": {
+            "pt": "Tem um pote de mel",
+            "en": "Has ‘Hunny’ Jar"
+          },
+          "points": 10
+        },
+        {
+          "text": {
+            "pt": "É amigo das pessoas",
+            "en": "Friends With People"
+          },
+          "points": 8
+        },
+        {
+          "text": {
+            "pt": "É gentil",
+            "en": "Gentle"
+          },
+          "points": 3
+        }
+      ],
+      "_quality": {
+        "score": 2,
+        "checks": {
+          "surveyed": true,
+          "theme": 0,
+          "cleanPt": false,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "theme: US pop-culture / odd premise (0/2)",
+          "PT quality: English words leaking into PT \"Diz algo sobre o Ursinho Pooh (Winnie the Pooh) que é diferente dos ursos de verdade.\" (the)"
+        ]
+      }
+    },
+    {
+      "id": "q707",
+      "question": {
+        "pt": "Diz algo associado ao filme \"Música no Coração\" (The Sound of Music).",
+        "en": "Name Something Associated With The Movie “The Sound Of Music.”"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Cantar/canções",
+            "en": "Singing/Songs"
+          },
+          "points": 28
+        },
+        {
+          "text": {
+            "pt": "Julie Andrews",
+            "en": "Julie Andrews"
+          },
+          "points": 21
+        },
+        {
+          "text": {
+            "pt": "Montanhas",
+            "en": "Mountains"
+          },
+          "points": 20
+        },
+        {
+          "text": {
+            "pt": "As minhas coisas preferidas",
+            "en": "My Favorite Things"
+          },
+          "points": 18
+        },
+        {
+          "text": {
+            "pt": "Crianças",
+            "en": "Children"
+          },
+          "points": 8
+        },
+        {
+          "text": {
+            "pt": "Freiras",
+            "en": "Nuns"
+          },
+          "points": 4
+        }
+      ],
+      "_quality": {
+        "score": 2,
+        "checks": {
+          "surveyed": true,
+          "theme": 0,
+          "cleanPt": false,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "theme: US pop-culture / odd premise (0/2)",
+          "PT quality: English words leaking into PT \"Diz algo associado ao filme \"Música no Coração\" (The Sound of Music).\" (the)"
+        ]
+      }
+    },
+    {
+      "id": "q01",
+      "question": {
+        "pt": "Diz o nome de uma comida típica de Natal em Portugal",
+        "en": "Name a typical Christmas food in Portugal"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Bacalhau",
+            "en": "Codfish"
+          },
+          "points": 42
+        },
+        {
+          "text": {
+            "pt": "Peru assado",
+            "en": "Roast turkey"
+          },
+          "points": 25
+        },
+        {
+          "text": {
+            "pt": "Polvo assado",
+            "en": "Roast octopus"
+          },
+          "points": 12
+        },
+        {
+          "text": {
+            "pt": "Bolo rei",
+            "en": "King cake"
+          },
+          "points": 10
+        },
+        {
+          "text": {
+            "pt": "Rabanadas",
+            "en": "French toast"
+          },
+          "points": 7
+        },
+        {
+          "text": {
+            "pt": "Filhós / Coscorões",
+            "en": "Fritters"
+          },
+          "points": 4
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 2,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)"
+        ]
+      }
+    },
+    {
+      "id": "q02",
+      "question": {
+        "pt": "Diz algo que as pessoas fazem na véspera de Natal",
+        "en": "Name something people do on Christmas Eve"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Abrir prendas",
+            "en": "Open presents"
+          },
+          "points": 38
+        },
+        {
+          "text": {
+            "pt": "Ir à missa do galo",
+            "en": "Midnight mass"
+          },
+          "points": 22
+        },
+        {
+          "text": {
+            "pt": "Jantar em família",
+            "en": "Family dinner"
+          },
+          "points": 20
+        },
+        {
+          "text": {
+            "pt": "Ver o Presépio",
+            "en": "Look at the nativity"
+          },
+          "points": 8
+        },
+        {
+          "text": {
+            "pt": "Decorar a árvore",
+            "en": "Decorate the tree"
+          },
+          "points": 7
+        },
+        {
+          "text": {
+            "pt": "Ver filmes de Natal",
+            "en": "Watch Christmas movies"
+          },
+          "points": 5
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 2,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)"
+        ]
+      }
+    },
+    {
+      "id": "q03",
+      "question": {
+        "pt": "Diz o nome de um doce de Natal",
+        "en": "Name a Christmas sweet"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Rabanadas",
+            "en": "French toast"
+          },
+          "points": 30
+        },
+        {
+          "text": {
+            "pt": "Bolo rei",
+            "en": "King cake"
+          },
+          "points": 24
+        },
+        {
+          "text": {
+            "pt": "Filhós",
+            "en": "Fritters"
+          },
+          "points": 16
+        },
+        {
+          "text": {
+            "pt": "Sonhos",
+            "en": "Dream puffs"
+          },
+          "points": 12
+        },
+        {
+          "text": {
+            "pt": "Broas de mel",
+            "en": "Honey cakes"
+          },
+          "points": 10
+        },
+        {
+          "text": {
+            "pt": "Lampreia de ovos",
+            "en": "Egg lamprey sweet"
+          },
+          "points": 8
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 2,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)"
+        ]
+      }
+    },
+    {
+      "id": "q04",
+      "question": {
+        "pt": "Diz algo que se offre no Natal",
+        "en": "Name a Christmas gift"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Roupa / meias",
+            "en": "Clothes / socks"
+          },
+          "points": 33
+        },
+        {
+          "text": {
+            "pt": "Perfume",
+            "en": "Perfume"
+          },
+          "points": 22
+        },
+        {
+          "text": {
+            "pt": "Livros",
+            "en": "Books"
+          },
+          "points": 15
+        },
+        {
+          "text": {
+            "pt": "Eletrónica",
+            "en": "Gadgets"
+          },
+          "points": 12
+        },
+        {
+          "text": {
+            "pt": "Chocolates",
+            "en": "Chocolates"
+          },
+          "points": 10
+        },
+        {
+          "text": {
+            "pt": "Dinheiro / vales",
+            "en": "Money / vouchers"
+          },
+          "points": 8
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 2,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)"
+        ]
+      }
+    },
+    {
+      "id": "q05",
+      "question": {
+        "pt": "Diz uma coisa que se faz à mesa no dia de Natal",
+        "en": "Name something done at the Christmas table"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Brindar / saúde",
+            "en": "Toast"
+          },
+          "points": 36
+        },
+        {
+          "text": {
+            "pt": "Comer demais",
+            "en": "Eat too much"
+          },
+          "points": 28
+        },
+        {
+          "text": {
+            "pt": "Discutir / ralhar",
+            "en": "Argue a bit"
+          },
+          "points": 14
+        },
+        {
+          "text": {
+            "pt": "Contar histórias antigas",
+            "en": "Tell old stories"
+          },
+          "points": 12
+        },
+        {
+          "text": {
+            "pt": "Jogar às cartas",
+            "en": "Play cards"
+          },
+          "points": 6
+        },
+        {
+          "text": {
+            "pt": "Dormir a sesta",
+            "en": "Nap"
+          },
+          "points": 4
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 2,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)"
+        ]
+      }
+    },
+    {
+      "id": "q06",
+      "question": {
+        "pt": "Diz o nome de um programa de Natal na televisão portuguesa",
+        "en": "Name a Christmas TV special in Portugal"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Mensagem de Natal do Presidente",
+            "en": "President's Christmas message"
+          },
+          "points": 40
+        },
+        {
+          "text": {
+            "pt": "Concerto de Natal",
+            "en": "Christmas concert"
+          },
+          "points": 22
+        },
+        {
+          "text": {
+            "pt": "Filme de Natal",
+            "en": "Christmas movie"
+          },
+          "points": 18
+        },
+        {
+          "text": {
+            "pt": "Especial de comédia",
+            "en": "Comedy special"
+          },
+          "points": 10
+        },
+        {
+          "text": {
+            "pt": "Telejornal especial",
+            "en": "Special news"
+          },
+          "points": 6
+        },
+        {
+          "text": {
+            "pt": "Circo / talent show de Natal",
+            "en": "Christmas talent show"
+          },
+          "points": 4
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 2,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)"
+        ]
+      }
+    },
+    {
+      "id": "q07",
+      "question": {
+        "pt": "Diz algo que as avós fazem no Natal",
+        "en": "Name something grandmas do at Christmas"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Cozinhar para todos",
+            "en": "Cook for everyone"
+          },
+          "points": 44
+        },
+        {
+          "text": {
+            "pt": "Rezar / ir à missa",
+            "en": "Pray / go to mass"
+          },
+          "points": 20
+        },
+        {
+          "text": {
+            "pt": "Contar histórias do antigamente",
+            "en": "Tell stories from the old days"
+          },
+          "points": 16
+        },
+        {
+          "text": {
+            "pt": "Oferecer doces",
+            "en": "Give sweets"
+          },
+          "points": 12
+        },
+        {
+          "text": {
+            "pt": "Dormir no sofá",
+            "en": "Sleep on the sofa"
+          },
+          "points": 8
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 2,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)"
+        ]
+      }
+    },
+    {
+      "id": "q08",
+      "question": {
+        "pt": "Diz uma música de Natal que toda a gente conhece",
+        "en": "Name a Christmas song everyone knows"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "\"Last Christmas\" (Wham!)",
+            "en": "Last Christmas (Wham!)"
+          },
+          "points": 35
+        },
+        {
+          "text": {
+            "pt": "\"All I Want for Christmas Is You\"",
+            "en": "All I Want for Christmas Is You"
+          },
+          "points": 25
+        },
+        {
+          "text": {
+            "pt": "\"White Christmas\"",
+            "en": "White Christmas"
+          },
+          "points": 15
+        },
+        {
+          "text": {
+            "pt": "Canções infantis de Natal",
+            "en": "Kids' Christmas songs"
+          },
+          "points": 13
+        },
+        {
+          "text": {
+            "pt": "Cânticos de Natal",
+            "en": "Christmas carols"
+          },
+          "points": 7
+        },
+        {
+          "text": {
+            "pt": "\"Feliz Natal\" (José Afonso)",
+            "en": "Feliz Natal (José Afonso)"
+          },
+          "points": 5
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 2,
+          "cleanPt": false,
+          "distinct": true,
+          "plausible": false
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)",
+          "PT quality: English words leaking into PT \"\"All I Want for Christmas Is You\"\" (all, for, you)",
+          "plausibility: answer not really translated: \"\"All I Want for Christmas Is You\"\""
+        ]
+      }
+    },
+    {
+      "id": "q09",
+      "question": {
+        "pt": "Diz algo que se vê na rua em dezembro",
+        "en": "Name something you see on the street in December"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Luzes de Natal",
+            "en": "Christmas lights"
+          },
+          "points": 45
+        },
+        {
+          "text": {
+            "pt": "Árvores de Natal",
+            "en": "Christmas trees"
+          },
+          "points": 25
+        },
+        {
+          "text": {
+            "pt": "Mercados de Natal",
+            "en": "Christmas markets"
+          },
+          "points": 14
+        },
+        {
+          "text": {
+            "pt": "Presépios",
+            "en": "Nativity scenes"
+          },
+          "points": 8
+        },
+        {
+          "text": {
+            "pt": "Pai Natal / trenós",
+            "en": "Santa / sleighs"
+          },
+          "points": 5
+        },
+        {
+          "text": {
+            "pt": "Frio / cachecóis",
+            "en": "Cold / scarves"
+          },
+          "points": 3
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 2,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)"
+        ]
+      }
+    },
+    {
+      "id": "q10",
+      "question": {
+        "pt": "Diz algo que as crianças fazem no dia de Natal",
+        "en": "Name something kids do on Christmas Day"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Abrir prendas",
+            "en": "Open presents"
+          },
+          "points": 46
+        },
+        {
+          "text": {
+            "pt": "Brincar com os brinquedos novos",
+            "en": "Play with new toys"
+          },
+          "points": 30
+        },
+        {
+          "text": {
+            "pt": "Comer doces",
+            "en": "Eat sweets"
+          },
+          "points": 12
+        },
+        {
+          "text": {
+            "pt": "Ver desenhos animados",
+            "en": "Watch cartoons"
+          },
+          "points": 7
+        },
+        {
+          "text": {
+            "pt": "Andar de pijama o dia todo",
+            "en": "Stay in pyjamas all day"
+          },
+          "points": 5
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 2,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)"
+        ]
+      }
+    },
+    {
+      "id": "q11",
+      "question": {
+        "pt": "Diz uma tradição de Ano Novo em Portugal",
+        "en": "Name a New Year's Eve tradition in Portugal"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Comer 12 passas de uva",
+            "en": "Eat 12 grapes"
+          },
+          "points": 50
+        },
+        {
+          "text": {
+            "pt": "Fogo de artifício",
+            "en": "Fireworks"
+          },
+          "points": 22
+        },
+        {
+          "text": {
+            "pt": "Beber champanhe / espumante",
+            "en": "Drink sparkling wine"
+          },
+          "points": 14
+        },
+        {
+          "text": {
+            "pt": "Saltar de cadeira com o pé direito",
+            "en": "Jump off a chair on the right foot"
+          },
+          "points": 8
+        },
+        {
+          "text": {
+            "pt": "Roupa interior amarela/nova",
+            "en": "New/yellow underwear"
+          },
+          "points": 6
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 2,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)"
+        ]
+      }
+    },
+    {
+      "id": "q12",
+      "question": {
+        "pt": "Diz algo que se deseja no Natal",
+        "en": "Name a Christmas wish"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Saúde",
+            "en": "Health"
+          },
+          "points": 40
+        },
+        {
+          "text": {
+            "pt": "Paz",
+            "en": "Peace"
+          },
+          "points": 25
+        },
+        {
+          "text": {
+            "pt": "Família reunida",
+            "en": "Family together"
+          },
+          "points": 18
+        },
+        {
+          "text": {
+            "pt": "Amor",
+            "en": "Love"
+          },
+          "points": 9
+        },
+        {
+          "text": {
+            "pt": "Dinheiro",
+            "en": "Money"
+          },
+          "points": 5
+        },
+        {
+          "text": {
+            "pt": "Férias / descanso",
+            "en": "Holidays / rest"
+          },
+          "points": 3
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 2,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)"
+        ]
+      }
+    },
+    {
+      "id": "q13",
+      "question": {
+        "pt": "Diz algo que os adultos gostam de fazer no Natal",
+        "en": "Name something adults enjoy doing at Christmas"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Estar com a família",
+            "en": "Being with family"
+          },
+          "points": 40
+        },
+        {
+          "text": {
+            "pt": "Comer e beber bem",
+            "en": "Good food and drink"
+          },
+          "points": 25
+        },
+        {
+          "text": {
+            "pt": "Descansar / não trabalhar",
+            "en": "Rest / no work"
+          },
+          "points": 18
+        },
+        {
+          "text": {
+            "pt": "Ver neve / friozinho",
+            "en": "Snow / chilly weather"
+          },
+          "points": 9
+        },
+        {
+          "text": {
+            "pt": "Não embrulhar presentes",
+            "en": "Not wrapping presents"
+          },
+          "points": 5
+        },
+        {
+          "text": {
+            "pt": "Jogos de tabuleiro / cartas",
+            "en": "Board games / cards"
+          },
+          "points": 3
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 2,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)"
+        ]
+      }
+    },
+    {
+      "id": "q14",
+      "question": {
+        "pt": "Diz algo que se ouve muito no dia de Natal",
+        "en": "Name something you hear a lot on Christmas Day"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "\"Feliz Natal!\"",
+            "en": "Merry Christmas!"
+          },
+          "points": 42
+        },
+        {
+          "text": {
+            "pt": "Risos / gargalhadas",
+            "en": "Laughter"
+          },
+          "points": 25
+        },
+        {
+          "text": {
+            "pt": "\"Está muito bom!\" (sobre a comida)",
+            "en": "This is delicious!"
+          },
+          "points": 15
+        },
+        {
+          "text": {
+            "pt": "Crianças a gritar",
+            "en": "Kids shouting"
+          },
+          "points": 10
+        },
+        {
+          "text": {
+            "pt": "Música de Natal",
+            "en": "Christmas music"
+          },
+          "points": 5
+        },
+        {
+          "text": {
+            "pt": "Televisão ligada",
+            "en": "TV on"
+          },
+          "points": 3
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 2,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)"
+        ]
+      }
+    },
+    {
+      "id": "q15",
+      "question": {
+        "pt": "Diz o nome de um jogo que se joga em família no Natal",
+        "en": "Name a family game played at Christmas"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Cartas / sueca",
+            "en": "Cards / Sueca"
+          },
+          "points": 30
+        },
+        {
+          "text": {
+            "pt": "Monopólio / jogos de tabuleiro",
+            "en": "Board games"
+          },
+          "points": 24
+        },
+        {
+          "text": {
+            "pt": "Karaoke",
+            "en": "Karaoke"
+          },
+          "points": 16
+        },
+        {
+          "text": {
+            "pt": "Trivia / quiz",
+            "en": "Trivia / quiz"
+          },
+          "points": 12
+        },
+        {
+          "text": {
+            "pt": "Mímica / adivinhas",
+            "en": "Charades"
+          },
+          "points": 10
+        },
+        {
+          "text": {
+            "pt": "Loteria / bingo",
+            "en": "Bingo"
+          },
+          "points": 8
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 2,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)"
+        ]
+      }
+    },
+    {
+      "id": "q16",
+      "question": {
+        "pt": "Diz algo que se faz na cozinha no Natal",
+        "en": "Name something done in the kitchen at Christmas"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Cozer o bacalhau",
+            "en": "Cook the codfish"
+          },
+          "points": 38
+        },
+        {
+          "text": {
+            "pt": "Fazer os doces",
+            "en": "Make the sweets"
+          },
+          "points": 26
+        },
+        {
+          "text": {
+            "pt": "Preparar a ceia",
+            "en": "Prepare dinner"
+          },
+          "points": 18
+        },
+        {
+          "text": {
+            "pt": "Lavar a loiça (toda)",
+            "en": "Wash all the dishes"
+          },
+          "points": 10
+        },
+        {
+          "text": {
+            "pt": "Provar tudo antes da hora",
+            "en": "Taste everything early"
+          },
+          "points": 5
+        },
+        {
+          "text": {
+            "pt": "Fazer café para todos",
+            "en": "Make coffee for everyone"
+          },
+          "points": 3
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 2,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)"
+        ]
+      }
+    },
+    {
+      "id": "q181",
+      "question": {
+        "pt": "Ao procurar uma casa nova, o que ficarias surpreendido por descobrir que a casa não tem?",
+        "en": "While Looking For A New Home, What Would You Be Surprised To Find That A House Didn’t Have?"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Casa de banho",
+            "en": "Bathroom"
+          },
+          "points": 51
+        },
+        {
+          "text": {
+            "pt": "Cozinha",
+            "en": "Kitchen"
+          },
+          "points": 15
+        },
+        {
+          "text": {
+            "pt": "Telhado",
+            "en": "Roof"
+          },
+          "points": 10
+        },
+        {
+          "text": {
+            "pt": "Garagem",
+            "en": "Garage"
+          },
+          "points": 9
+        },
+        {
+          "text": {
+            "pt": "Portas",
+            "en": "Doors"
+          },
+          "points": 5
+        },
+        {
+          "text": {
+            "pt": "Cave",
+            "en": "Basement"
+          },
+          "points": 4
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 1,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)",
+          "theme: generic-but-harmless fun (1/2) — caps score at 4"
+        ]
+      }
+    },
+    {
+      "id": "q182",
+      "question": {
+        "pt": "Diz algo que esperas ver num filme de artes marciais.",
+        "en": "Name Something You Expect To See In A Martial Arts Movie."
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Cenas de luta",
+            "en": "Fight Scenes"
+          },
+          "points": 43
+        },
+        {
+          "text": {
+            "pt": "Atores asiáticos",
+            "en": "Asian Actors"
+          },
+          "points": 20
+        },
+        {
+          "text": {
+            "pt": "Armas",
+            "en": "Weapons"
+          },
+          "points": 14
+        },
+        {
+          "text": {
+            "pt": "Legendas/dobragem",
+            "en": "Subtitles/Dubbing"
+          },
+          "points": 9
+        },
+        {
+          "text": {
+            "pt": "Ninjas",
+            "en": "Ninjas"
+          },
+          "points": 7
+        },
+        {
+          "text": {
+            "pt": "Sangue",
+            "en": "Blood"
+          },
+          "points": 5
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 1,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)",
+          "theme: generic-but-harmless fun (1/2) — caps score at 4"
+        ]
+      }
+    },
+    {
+      "id": "q184",
+      "question": {
+        "pt": "Diz outra palavra para \"coragem\".",
+        "en": "Name Another Word For “Courage.”"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Valente",
+            "en": "Brave"
+          },
+          "points": 70
+        },
+        {
+          "text": {
+            "pt": "Força",
+            "en": "Strength"
+          },
+          "points": 7
+        },
+        {
+          "text": {
+            "pt": "Firmeza",
+            "en": "Fortitude"
+          },
+          "points": 6
+        },
+        {
+          "text": {
+            "pt": "Heroico",
+            "en": "Heroic"
+          },
+          "points": 4
+        },
+        {
+          "text": {
+            "pt": "Coração",
+            "en": "Heart"
+          },
+          "points": 4
+        },
+        {
+          "text": {
+            "pt": "Ousado",
+            "en": "Bold"
+          },
+          "points": 3
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 1,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)",
+          "theme: generic-but-harmless fun (1/2) — caps score at 4"
+        ]
+      }
+    },
+    {
+      "id": "q187",
+      "question": {
+        "pt": "Diz algo que pode ficar estragado se tiver um arranhão.",
+        "en": "Name Something That Might Be Ruined If It Had A Scratch On It."
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "CD/disco",
+            "en": "CD/Record"
+          },
+          "points": 44
+        },
+        {
+          "text": {
+            "pt": "Móveis",
+            "en": "Furniture"
+          },
+          "points": 16
+        },
+        {
+          "text": {
+            "pt": "Óculos",
+            "en": "Glasses/Eyeglasses"
+          },
+          "points": 11
+        },
+        {
+          "text": {
+            "pt": "Carro",
+            "en": "Car"
+          },
+          "points": 11
+        },
+        {
+          "text": {
+            "pt": "Espelho",
+            "en": "Mirror"
+          },
+          "points": 6
+        },
+        {
+          "text": {
+            "pt": "Lente da câmara",
+            "en": "Camera Lense"
+          },
+          "points": 5
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 1,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)",
+          "theme: generic-but-harmless fun (1/2) — caps score at 4"
+        ]
+      }
+    },
+    {
+      "id": "q190",
+      "question": {
+        "pt": "Diz uma palavra que comece por \"Con\".",
+        "en": "Name A Word That Begins With “Con.”"
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Condenado",
+            "en": "Convict"
+          },
+          "points": 24
+        },
+        {
+          "text": {
+            "pt": "Trapaceiro",
+            "en": "Con Artist/Con Man"
+          },
+          "points": 22
+        },
+        {
+          "text": {
+            "pt": "Concurso",
+            "en": "Contest"
+          },
+          "points": 16
+        },
+        {
+          "text": {
+            "pt": "Contrato",
+            "en": "Contract"
+          },
+          "points": 13
+        },
+        {
+          "text": {
+            "pt": "Construção",
+            "en": "Construction"
+          },
+          "points": 7
+        },
+        {
+          "text": {
+            "pt": "Ligar",
+            "en": "Connect"
+          },
+          "points": 5
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 1,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)",
+          "theme: generic-but-harmless fun (1/2) — caps score at 4"
+        ]
+      }
+    },
+    {
+      "id": "q195",
+      "question": {
+        "pt": "Diz um lugar onde normalmente não é aceitável usar jeans.",
+        "en": "Name A Place Where It’s Usually Not OK To Wear Jeans."
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Local de culto",
+            "en": "Place Of Worship"
+          },
+          "points": 45
+        },
+        {
+          "text": {
+            "pt": "Trabalho",
+            "en": "Work"
+          },
+          "points": 20
+        },
+        {
+          "text": {
+            "pt": "Casamento",
+            "en": "Wedding"
+          },
+          "points": 14
+        },
+        {
+          "text": {
+            "pt": "Praia/piscina",
+            "en": "Beach/Pool"
+          },
+          "points": 7
+        },
+        {
+          "text": {
+            "pt": "Funeral",
+            "en": "Funeral"
+          },
+          "points": 4
+        },
+        {
+          "text": {
+            "pt": "Restaurante fino",
+            "en": "Fine Restaurant"
+          },
+          "points": 3
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 1,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)",
+          "theme: generic-but-harmless fun (1/2) — caps score at 4"
+        ]
+      }
+    },
+    {
+      "id": "q200",
+      "question": {
+        "pt": "Diz algo que os adolescentes haciam nos anos 50.",
+        "en": "Name Something Teenagers Did In The 50′s."
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Dançavam",
+            "en": "Danced"
+          },
+          "points": 52
+        },
+        {
+          "text": {
+            "pt": "Usavam saias poodle",
+            "en": "Wore Poodle Skirts"
+          },
+          "points": 16
+        },
+        {
+          "text": {
+            "pt": "Hula hoop",
+            "en": "Hula Hoop"
+          },
+          "points": 10
+        },
+        {
+          "text": {
+            "pt": "Passear de carro",
+            "en": "Cruise In The Car"
+          },
+          "points": 7
+        },
+        {
+          "text": {
+            "pt": "Ir ao drive-in",
+            "en": "Went To Drive In"
+          },
+          "points": 6
+        },
+        {
+          "text": {
+            "pt": "Pentear o cabelo com graxa",
+            "en": "Grease Their Hair"
+          },
+          "points": 2
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 1,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)",
+          "theme: generic-but-harmless fun (1/2) — caps score at 4"
+        ]
+      }
+    },
+    {
+      "id": "q202",
+      "question": {
+        "pt": "Diz um bom sítio para passar o dia quando está a chover.",
+        "en": "Name A Good Place To Spend The Day When It’s Raining Outside."
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Em casa",
+            "en": "Home"
+          },
+          "points": 37
+        },
+        {
+          "text": {
+            "pt": "Cinema",
+            "en": "Movie Theatre"
+          },
+          "points": 28
+        },
+        {
+          "text": {
+            "pt": "Centro comercial",
+            "en": "Mall"
+          },
+          "points": 17
+        },
+        {
+          "text": {
+            "pt": "Biblioteca",
+            "en": "Library"
+          },
+          "points": 11
+        },
+        {
+          "text": {
+            "pt": "Museu",
+            "en": "Museum"
+          },
+          "points": 3
+        },
+        {
+          "text": {
+            "pt": "Ginásio",
+            "en": "Gym"
+          },
+          "points": 3
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 1,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)",
+          "theme: generic-but-harmless fun (1/2) — caps score at 4"
+        ]
+      }
+    },
+    {
+      "id": "q204",
+      "question": {
+        "pt": "Diz uma maneira como as pessoas tentam parar uma hemorragia nasal.",
+        "en": "Name A Way People Try To Stop A Bloody Nose."
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Cabeça para trás",
+            "en": "Hold Head Back"
+          },
+          "points": 51
+        },
+        {
+          "text": {
+            "pt": "Apertar o nariz",
+            "en": "Pinch Nose"
+          },
+          "points": 31
+        },
+        {
+          "text": {
+            "pt": "Com um lenço",
+            "en": "With A Tissue"
+          },
+          "points": 6
+        },
+        {
+          "text": {
+            "pt": "Algodão no nariz",
+            "en": "Cotton In Nose"
+          },
+          "points": 4
+        },
+        {
+          "text": {
+            "pt": "Toalha fria",
+            "en": "Cold Towel"
+          },
+          "points": 4
+        },
+        {
+          "text": {
+            "pt": "Gelo",
+            "en": "Ice"
+          },
+          "points": 2
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 1,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)",
+          "theme: generic-but-harmless fun (1/2) — caps score at 4"
+        ]
+      }
+    },
+    {
+      "id": "q205",
+      "question": {
+        "pt": "Diz algo que uma criança distribui por todos os colegas de turma.",
+        "en": "Name Something A Kid Passes Out To All Of His Classmates."
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Doces",
+            "en": "Sweets"
+          },
+          "points": 45
+        },
+        {
+          "text": {
+            "pt": "Cartões de São Valentim",
+            "en": "Valentines"
+          },
+          "points": 18
+        },
+        {
+          "text": {
+            "pt": "Notas",
+            "en": "Notes"
+          },
+          "points": 11
+        },
+        {
+          "text": {
+            "pt": "Trabalhos de escola",
+            "en": "Schoolwork"
+          },
+          "points": 10
+        },
+        {
+          "text": {
+            "pt": "Micróbios",
+            "en": "Germs"
+          },
+          "points": 5
+        },
+        {
+          "text": {
+            "pt": "Convites",
+            "en": "Invitations"
+          },
+          "points": 4
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 1,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)",
+          "theme: generic-but-harmless fun (1/2) — caps score at 4"
+        ]
+      }
+    },
+    {
+      "id": "q209",
+      "question": {
+        "pt": "Diz algo que vês na traseira de um carro.",
+        "en": "Name Something You’d See On The Back Of A Car."
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Matrícula",
+            "en": "License Plate"
+          },
+          "points": 32
+        },
+        {
+          "text": {
+            "pt": "Autocolantes no para-choques",
+            "en": "Bumper Stickers"
+          },
+          "points": 31
+        },
+        {
+          "text": {
+            "pt": "Para-choques",
+            "en": "Bumper"
+          },
+          "points": 17
+        },
+        {
+          "text": {
+            "pt": "Sujeira",
+            "en": "Dirt"
+          },
+          "points": 5
+        },
+        {
+          "text": {
+            "pt": "Pneus",
+            "en": "Tires"
+          },
+          "points": 4
+        },
+        {
+          "text": {
+            "pt": "Luzes",
+            "en": "Lights"
+          },
+          "points": 3
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 1,
+          "cleanPt": true,
+          "distinct": false,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)",
+          "theme: generic-but-harmless fun (1/2) — caps score at 4",
+          "answers not distinct: subset answers \"Autocolantes no para-choques\" ⊂ \"Para-choques\""
+        ]
+      }
+    },
+    {
+      "id": "q221",
+      "question": {
+        "pt": "Diz algo que te faz arrotar.",
+        "en": "Name Something That Makes You Burp."
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Refrigerante",
+            "en": "Pop"
+          },
+          "points": 75
+        },
+        {
+          "text": {
+            "pt": "Pepinos",
+            "en": "Cucumbers"
+          },
+          "points": 14
+        },
+        {
+          "text": {
+            "pt": "Brócolos",
+            "en": "Broccili"
+          },
+          "points": 3
+        },
+        {
+          "text": {
+            "pt": "Feijão",
+            "en": "Beans"
+          },
+          "points": 2
+        },
+        {
+          "text": {
+            "pt": "Cerveja",
+            "en": "Beer"
+          },
+          "points": 2
+        },
+        {
+          "text": {
+            "pt": "Rabanetes",
+            "en": "Radishes"
+          },
+          "points": 2
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 1,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)",
+          "theme: generic-but-harmless fun (1/2) — caps score at 4"
+        ]
+      }
+    },
+    {
+      "id": "q224",
+      "question": {
+        "pt": "Diz um assunto sobre o qual contas com o teu par para te dar consejos.",
+        "en": "Name A Subject You Count On Your Partner To Give You Advice On."
+      },
+      "answers": [
+        {
+          "text": {
+            "pt": "Dinheiro",
+            "en": "Money"
+          },
+          "points": 31
+        },
+        {
+          "text": {
+            "pt": "Trabalho",
+            "en": "Work"
+          },
+          "points": 24
+        },
+        {
+          "text": {
+            "pt": "Romance",
+            "en": "Romance"
+          },
+          "points": 24
+        },
+        {
+          "text": {
+            "pt": "Moda",
+            "en": "Fashion"
+          },
+          "points": 7
+        },
+        {
+          "text": {
+            "pt": "Parentalidade",
+            "en": "Parenting"
+          },
+          "points": 5
+        },
+        {
+          "text": {
+            "pt": "Relacionamentos",
+            "en": "Relationships"
+          },
+          "points": 3
+        }
+      ],
+      "_quality": {
+        "score": 1,
+        "checks": {
+          "surveyed": false,
+          "theme": 1,
+          "cleanPt": true,
+          "distinct": true,
+          "plausible": true
+        },
+        "reasons": [
+          "NOT A REAL SURVEY: EN question not in source CSV (test/hand-written entry)",
+          "theme: generic-but-harmless fun (1/2) — caps score at 4"
+        ]
+      }
+    }
+  ]
+}

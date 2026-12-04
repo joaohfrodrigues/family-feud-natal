@@ -15,8 +15,20 @@ src/
   shared/     types + zod schemas + pure helpers, unit-tested (feud.ts, feud.test.ts)
   worker/     Cloudflare Worker entry: /api/config, /api/surveys (host screen only)
 public/
-  index.html  host board: click a slot to reveal an answer and its points
+  index.html  setup homepage (team names, target score, shuffle) + host board:
+              click a slot to reveal an answer and its points
 ```
+
+## Host API
+
+```
+POST /api/game  { teamNames?, targetScore?, shuffle? } -> 201 { id }
+```
+
+`shuffle` defaults to `true`: the deck is shuffled per game (seeded from the game
+id, injected RNG — the engine stays pure). All errors are
+`{ "error": { "code", "message", "params?" } }` — `message` is English debug text;
+the UI localizes by `code` (see `errPt` in `public/app.js`), so PT is what users see.
 
 ## Run locally
 
