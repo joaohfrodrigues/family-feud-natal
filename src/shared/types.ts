@@ -38,3 +38,128 @@ export type Phase = "lobby" | "faceoff" | "steal" | "reveal" | "final";
 export const MAX_STRIKES = 3;
 export const MAX_ANSWERS = 8;
 export const MIN_ANSWERS = 4;
+
+// ---------- errors ----------
+
+/**
+ * Stable machine-readable codes for every engine rejection. The `message` is
+ * English debug text (logs, tests); clients localize by `code` + `params`
+ * (the UI is PT-only, so raw messages must never be shown to the user).
+ */
+export type EngineErrorCode =
+  | "wrong-phase"
+  | "empty-answer"
+  | "no-game"
+  | "no-stealing-team"
+  | "no-round-winner"
+  | "bad-index"
+  | "already-revealed"
+  | "invalid-new-game"
+  | "not-first-action";
+
+export type EngineError = {
+  code: EngineErrorCode;
+  /** English debug message — never rendered directly by the UI. */
+  message: string;
+  /** Localizable interpolation values (e.g. wrong-phase: action/allowed/now). */
+  params?: Record<string, string>;
+};
+
+// ---------- game state (engine) ----------
+
+/**
+ * What happened as the result of one action. Stored on GameState.lastOutcome
+ * and returned by the worker as `outcome` in every action response.
+ *
+ * - "game-start":  newGame opened the first face-off.
+ * - "match":       a face-off guess hit a hidden survey answer; slot revealed, points banked.
+ * - "strike":      a guess missed (or repeated an already-revealed answer); strikes incremented.
+ *                  At MAX_STRIKES the phase moves to "steal" (visible via state.phase).
+ * - "force-reveal": host judging override revealed a slot without a guess.
+ * - "round-end":   the round is over; phase is now "reveal" and roundWinner is set.
+ *                  cause: "board-clear" (all answers revealed, no steal),
+ *                  "steal-success" / "steal-fail" (3 strikes then one steal answer),
+ *                  "force-reveal" (host override completed the board).
+ * - "advance":     next() banked the round and opened the next survey with the other team active.
+ * - "game-end":    the deck (or target score) is exhausted; phase is now "final".
+ */
+export type Outcome =
+  | { kind: "game-start"; surveyIndex: number; activeTeam: number; teamNames: string[] }
+  | { kind: "match"; guess: string; slotIndex: number; points: number; bank: number }
+  | { kind: "strike"; guess: string; reason: "no-match" | "duplicate"; strikes: number; maxStrikes: number }
+  | { kind: "force-reveal"; slotIndex: number; points: number; bank: number }
+  | {
+      kind: "round-end";
+      cause: "board-clear" | "steal-success" | "steal-fail" | "force-reveal";
+      roundWinner: number;
+      bank: number;
+      slotIndex?: number;
+      guess?: string;
+    }
+  | { kind: "advance"; surveyIndex: number; activeTeam: number; roundsPlayed: number }
+  | { kind: "game-end"; winner: number | null; tie: boolean; scores: number[] };
+
+/**
+ * Full engine state. Pure data — the engine (src/shared/engine.ts) transitions it
+ * without any I/O; the worker keeps one per game id and serializes toHostState().
+ *
+ * Team indices: activeTeam / stealingTeam / roundWinner / winner are indices into
+ * `teams`. Strikes live on the active team (Team.strikes, "the current face-off").
+ */
+export type GameState = {
+  id: string;
+  phase: Phase;
+  /** The deck in play order (shuffled only if a seeded RNG was injected at newGame). */
+  deck: Survey[];
+  /** 0-based index of the survey being played; stays on the last survey in "final". */
+  surveyIndex: number;
+  /** Slot indices of the current survey already revealed. */
+  revealed: number[];
+  /** Points banked in the current round (sum of revealed answers' points). */
+  bank: number;
+  teams: Team[];
+  activeTeam: number;
+  stealingTeam: number | null;
+  roundWinner: number | null;
+  lastOutcome: Outcome | null;
+  /** Completed rounds. */
+  roundsPlayed: number;
+  /** Set in "final": index of the winning team, or null on a tie (see engine rules). */
+  winner: number | null;
+  tie: boolean;
+  /** Optional point goal (the TV show's 300-point finish); undefined = play the whole deck. */
+  targetScore?: number;
+};
+
+// ---------- host view ----------
+
+export type HostSlot = {
+  index: number;
+  revealed: boolean;
+  text: Bilingual;
+  points: number;
+};
+
+/**
+ * The exact JSON shape of GET /api/game/:id. Host screen only — it contains the
+ * hidden answers (the host judges spoken answers against them), so it must never
+ * be served to a player screen.
+ */
+export type HostState = {
+  id: string;
+  phase: Phase;
+  surveyIndex: number;
+  totalSurveys: number;
+  question: Bilingual;
+  slots: HostSlot[];
+  strikes: number;
+  maxStrikes: number;
+  bank: number;
+  teams: { id: string; name: string; score: number }[];
+  activeTeam: number;
+  stealingTeam: number | null;
+  roundWinner: number | null;
+  lastOutcome: Outcome | null;
+  roundsPlayed: number;
+  winner: number | null;
+};

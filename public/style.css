@@ -1,0 +1,619 @@
+/*
+ * Feud de Natal — host board.
+ * Layout inspired by the classic Family Feud stage: question banner on top, centered
+ * points box, team cards on the sides, glowing gold frame with light bulbs around a
+ * two-column numbered board, and a SKIP / input / submit bar at the bottom.
+ * Christmas spirit kept via the twinkling gold bulbs, the 🎄 title and confetti wins.
+ * Animation TECHNIQUES still borrowed from life-timeline-game's src/client/index.css
+ * (keyframe motion, sky-drift parallax backdrop, steps() hop bump, typewriter caret,
+ * prefers-reduced-motion handling, CSS-variable theming).
+ */
+
+:root {
+  --bg: #04101f;
+  --navy: #0a2242;
+  --banner-hi: #12294e;
+  --banner-lo: #0b1c38;
+  --blue-hi: #3b86e8;
+  --blue: #1e63c4;
+  --blue-deep: #0a2f66;
+  --blue-inner-hi: #0d47a1;
+  --blue-inner-lo: #082f66;
+  --gold: #ffd23e;
+  --gold-hi: #fff6c9;
+  --gold-dark: #b8860b;
+  --cream: #fff8ee;
+  --red-soft: #ff6b6b;
+  --green: #7be382;
+  --line: rgba(255, 255, 255, 0.18);
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body { min-height: 100%; }
+
+body {
+  font-family: "Helvetica Neue", Arial, system-ui, sans-serif;
+  color: #fff;
+  background-color: var(--bg);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ---------- Animated backdrop: two drifting bokeh layers (technique: sky-drift parallax) ---------- */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(30, 99, 196, 0.25), transparent 70%),
+    var(--bg);
+}
+
+.sky-layer {
+  position: absolute;
+  inset: -10vh 0;
+  background-repeat: repeat-x;
+  animation: sky-drift var(--sky-s, 140s) linear infinite;
+}
+.sky-far {
+  --sky-w: 300px;
+  --sky-s: 170s;
+  opacity: 0.55;
+  background-image: radial-gradient(rgba(110, 165, 255, 0.4) 2px, transparent 3px);
+  background-size: var(--sky-w) 100%;
+}
+.sky-near {
+  --sky-w: 640px;
+  --sky-s: 95s;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(circle at 30% 40%, rgba(60, 120, 230, 0.22) 0 12px, transparent 30px),
+    radial-gradient(circle at 75% 65%, rgba(140, 190, 255, 0.14) 0 18px, transparent 42px);
+  background-size: var(--sky-w) 100%;
+}
+@keyframes sky-drift {
+  to { background-position-x: calc(-1 * var(--sky-w)); }
+}
+
+/* Confetti burst on round/game win (Christmas cheer; technique: confetti-fall). */
+.burst { position: absolute; inset: 0; overflow: hidden; }
+.confetti {
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 13px;
+  border-radius: 2px;
+  animation: confetti-fall linear forwards;
+}
+@keyframes confetti-fall {
+  from { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+  to { transform: translateY(110vh) rotate(var(--rot, 720deg)); opacity: 0.85; }
+}
+
+/* ---------- Layout ---------- */
+
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px 18px 32px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.head h1 {
+  font-family: Georgia, serif; /* our Christmas title keeps its serif */
+  color: var(--gold);
+  font-size: clamp(20px, 3vw, 32px);
+  text-shadow: 0 0 18px rgba(255, 210, 62, 0.45);
+}
+.topbar { display: flex; gap: 10px; align-items: center; }
+
+.phase-badge {
+  border: 2px solid rgba(255, 210, 62, 0.6);
+  color: var(--gold);
+  border-radius: 999px;
+  padding: 5px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.phase-badge.flash { animation: badge-flash 0.7s ease; }
+@keyframes badge-flash {
+  0% { background: var(--gold); color: var(--navy); }
+  100% { background: transparent; }
+}
+
+/* Three-column stage: team | board | team. */
+.game {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) 170px;
+  gap: 16px;
+  align-items: start;
+  margin-top: 8px;
+}
+@media (max-width: 920px) {
+  .game { grid-template-columns: 1fr; }
+  .side { flex-direction: row; justify-content: center; margin-top: 0; }
+  .team { flex: 1; max-width: 260px; }
+}
+
+/* ---------- Team side cards ---------- */
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 120px; /* optically align with the board, below banner+points */
+}
+@media (max-width: 920px) { .side { margin-top: 0; } }
+
+.team {
+  background: rgba(10, 34, 66, 0.8);
+  border: 3px solid rgba(255, 210, 62, 0.25);
+  border-radius: 16px;
+  padding: 14px 10px 16px;
+  text-align: center;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.team .avatar {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 8px;
+  border-radius: 14px;
+  border: 3px solid var(--gold);
+  background: radial-gradient(circle at 50% 32%, #31517e 0 26%, var(--navy) 72%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42px;
+  color: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+}
+.team .tname { font-size: 15px; font-weight: 700; opacity: 0.92; margin-bottom: 4px; overflow-wrap: anywhere; }
+.team .tscore { font-size: clamp(30px, 4vw, 46px); color: #fff; display: inline-block; font-weight: 800; }
+.team.active {
+  border-color: var(--gold);
+  animation: glow-pulse 1.6s ease-in-out infinite;
+}
+.team.stealing { border-color: var(--red-soft); box-shadow: 0 0 24px rgba(255, 107, 107, 0.45); }
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 4px 0 rgba(255, 210, 62, 0); }
+  50% { box-shadow: 0 0 26px 6px rgba(255, 210, 62, 0.5); }
+}
+
+/* ---------- Stage: banner, points, strikes, board ---------- */
+
+.stage { min-width: 0; }
+.sub {
+  text-align: center;
+  opacity: 0.8;
+  margin: 2px 0 10px;
+  font-size: clamp(13px, 1.8vw, 17px);
+}
+
+.q-banner {
+  background: linear-gradient(var(--banner-hi), var(--banner-lo));
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: clamp(12px, 2.5vw, 22px) clamp(16px, 3vw, 28px);
+  text-align: center;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+}
+.q {
+  display: block;
+  font-weight: 700;
+  font-size: clamp(18px, 3vw, 32px);
+  line-height: 1.25;
+  min-height: 1.3em;
+}
+/* Typewriter caret (technique from reference Typewriter.tsx). */
+.q.typing::after {
+  content: "▌";
+  color: var(--gold);
+  margin-left: 2px;
+  animation: caret-blink 0.8s steps(1) infinite;
+}
+@keyframes caret-blink { 50% { opacity: 0; } }
+
+/* Centered points box overlapping banner and frame, like the show's score display. */
+.points-box {
+  width: 96px;
+  margin: -12px auto;
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(var(--blue-hi), var(--blue));
+  border: 3px solid rgba(255, 255, 255, 0.8);
+  border-radius: 10px;
+  text-align: center;
+  padding: 2px 0;
+  box-shadow: 0 0 18px rgba(59, 134, 232, 0.8);
+}
+.points-box #bank {
+  display: inline-block;
+  font-size: clamp(22px, 3.4vw, 34px);
+  font-weight: 800;
+  color: #fff;
+}
+.points-box #bank.bump { animation: bump 0.3s steps(3); }
+
+.strikes {
+  text-align: center;
+  min-height: 34px;
+  font-size: 26px;
+  letter-spacing: 8px;
+  color: var(--red-soft);
+  margin: 12px 0 0;
+  text-shadow: 0 0 14px rgba(255, 60, 60, 0.65);
+}
+.strikes .slabel { font-size: 14px; letter-spacing: 1px; opacity: 0.85; margin-left: 8px; }
+.strikes.shake { animation: shake 0.45s ease, strike-pop 0.45s ease; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-9px); }
+  40% { transform: translateX(9px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+@keyframes strike-pop { 30% { transform: scale(1.5); } }
+
+/* Gold frame with light bulbs (bulbs are positioned by JS along the frame's perimeter). */
+.board-frame.phase-enter { animation: rise-in 0.45s ease both; }
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+
+.board-frame {
+  position: relative;
+  margin-top: 10px;
+  padding: 18px;
+  border-radius: 36px;
+  background: linear-gradient(160deg, var(--gold-hi), var(--gold) 30%, var(--gold-dark) 78%, #8a6508);
+  box-shadow:
+    0 0 34px rgba(255, 200, 60, 0.55),
+    0 10px 30px rgba(0, 0, 0, 0.5),
+    inset 0 2px 6px rgba(255, 255, 255, 0.7),
+    inset 0 -4px 8px rgba(120, 80, 0, 0.6);
+}
+.bulbs { position: absolute; inset: 0; pointer-events: none; }
+.bulb {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold-hi);
+  box-shadow: 0 0 8px 2px rgba(255, 230, 120, 0.9);
+  animation: twinkle 1.6s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.72); }
+}
+
+.board {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  background: linear-gradient(var(--blue-inner-hi), var(--blue-inner-lo));
+  border-radius: 22px;
+  padding: 14px;
+  box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.55);
+  perspective: 900px;
+}
+@media (max-width: 640px) { .board { grid-template-columns: 1fr; } }
+
+.slot {
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: 10px;
+  background: linear-gradient(var(--blue-hi), var(--blue));
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.25), 0 2px 6px rgba(0, 0, 0, 0.35);
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  transform-style: preserve-3d;
+}
+.slot:hover, .slot:focus-visible { border-color: var(--gold); outline: none; }
+.slot .num {
+  background: var(--blue-deep);
+  color: #fff;
+  border-radius: 50%;
+  min-width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.4);
+}
+.slot.revealed {
+  background: linear-gradient(#0f3a75, #0a2c58);
+  border-color: rgba(255, 210, 62, 0.65);
+  cursor: default;
+  justify-content: space-between;
+  padding: 0 18px;
+}
+.slot .ans { color: #fff; font-size: clamp(16px, 2.4vw, 26px); text-align: left; overflow-wrap: anywhere; }
+.slot .pts { color: var(--gold-hi); font-size: clamp(18px, 2.6vw, 30px); font-weight: 800; display: inline-block; }
+
+/* Slot flip-reveal (3D flip + brightness flash). */
+.slot.flip-in { animation: flip-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+@keyframes flip-in {
+  0% { transform: rotateX(90deg) scale(0.9); filter: brightness(2.2); }
+  60% { transform: rotateX(-12deg); filter: brightness(1.2); }
+  100% { transform: rotateX(0deg) scale(1); filter: none; }
+}
+/* Hop on the revealed points (technique: bump steps() from the reference). */
+.slot .pts.bump { animation: bump 0.3s steps(3); }
+@keyframes bump { 30% { transform: translateY(-0.4em); } }
+
+/* ---------- Feedback ---------- */
+
+.feedback {
+  text-align: center;
+  min-height: 1.6em;
+  margin: 14px 0 2px;
+  font-size: clamp(16px, 2.2vw, 22px);
+  font-weight: 700;
+}
+.feedback.good { color: var(--green); }
+.feedback.bad { color: var(--red-soft); }
+.feedback.gold { color: var(--gold); }
+.feedback.pop { animation: strike-pop 0.4s ease; }
+
+/* ---------- Guess bar (SKIP / input / submit) ---------- */
+
+.guessbar {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  align-items: stretch;
+}
+.skip-btn,
+.go-btn {
+  background: linear-gradient(var(--blue-hi), var(--blue));
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  color: #fff;
+  border-radius: 10px;
+  font-weight: 800;
+}
+.skip-btn { padding: 0 22px; font-size: 16px; letter-spacing: 0.08em; }
+.go-btn { width: 58px; font-size: 24px; }
+#answerInput {
+  flex: 1;
+  min-width: 0;
+  font-family: inherit;
+  font-size: clamp(16px, 2.2vw, 22px);
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  background: #f4f7ff;
+  color: var(--navy);
+}
+#answerInput:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 16px rgba(255, 210, 62, 0.5);
+}
+.hint { text-align: center; font-size: 13px; opacity: 0.6; margin-top: 8px; }
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Buttons ---------- */
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  padding: 13px 22px;
+  font-size: clamp(15px, 2vw, 19px);
+  background: var(--blue);
+  color: #fff;
+  transition: transform 0.08s ease, filter 0.15s ease;
+}
+button:hover:not(:disabled) { filter: brightness(1.15); }
+button:active:not(:disabled) { transform: translateY(2px); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.ghost { background: rgba(255, 255, 255, 0.12); border: 1px solid var(--line); }
+button.icon-btn { background: rgba(255, 255, 255, 0.12); padding: 8px 12px; font-size: 18px; border-radius: 10px; }
+.row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+/* ---------- Final screen ---------- */
+
+.final {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 16, 31, 0.85);
+  padding: 24px;
+}
+.final.hidden { display: none; }
+.final-card {
+  text-align: center;
+  background: rgba(10, 34, 66, 0.95);
+  border: 3px solid var(--gold);
+  border-radius: 24px;
+  padding: clamp(28px, 6vw, 64px);
+  max-width: 640px;
+  box-shadow: 0 0 60px rgba(255, 210, 62, 0.35);
+  animation: final-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+@keyframes final-pop {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.final-card h2 { color: var(--gold); font-size: clamp(28px, 5vw, 54px); margin-bottom: 12px; }
+.final-card p { font-size: clamp(16px, 2.4vw, 24px); margin-bottom: 8px; }
+.final-card .dim { opacity: 0.7; font-size: clamp(13px, 1.8vw, 17px); }
+
+/* ---------- Setup screen (pre-game homepage) ---------- */
+
+.hidden { display: none !important; }
+
+.setup {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 16, 31, 0.88);
+  padding: 24px;
+  overflow-y: auto;
+}
+.setup-card {
+  margin: auto;
+  width: 100%;
+  max-width: 560px;
+  text-align: center;
+  background: rgba(10, 34, 66, 0.95);
+  border: 3px solid var(--gold);
+  border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px);
+  box-shadow: 0 0 60px rgba(255, 210, 62, 0.35);
+  animation: final-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+.setup-card h2 { color: var(--gold); font-size: clamp(26px, 5vw, 44px); margin-bottom: 6px; }
+.setup-tag { opacity: 0.85; font-size: clamp(14px, 2vw, 18px); }
+.setup-deck { color: var(--gold-hi); margin-top: 6px; font-weight: 700; }
+.setup-card form { margin-top: 20px; display: flex; flex-direction: column; gap: 16px; text-align: left; }
+.setup-card fieldset.teams-field { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.setup-card legend { padding: 0 8px; font-weight: 700; font-size: 14px; opacity: 0.9; }
+.team-inputs { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.team-input-row { display: flex; gap: 8px; }
+.team-input-row input,
+.field input {
+  flex: 1;
+  min-width: 0;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  background: #f4f7ff;
+  color: var(--navy);
+}
+.team-input-row input:focus,
+.field input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 12px rgba(255, 210, 62, 0.5);
+}
+.remove-team { padding: 8px 12px; background: rgba(255, 107, 107, 0.3); font-size: 14px; }
+button.small { padding: 8px 14px; font-size: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; }
+.check { display: flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 600; cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--gold); cursor: pointer; }
+.setup-card .feedback { text-align: center; min-height: 1.4em; margin: 0; font-size: 15px; }
+.setup-card .row { margin-top: 4px; }
+
+/* ---------- Rules: homepage accordion + mid-game modal ---------- */
+
+.rules { margin-top: 18px; text-align: left; }
+.rules summary {
+  cursor: pointer;
+  list-style: none;
+  text-align: center;
+  font-weight: 700;
+  color: var(--gold);
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.rules summary::-webkit-details-marker { display: none; }
+.rules summary::after { content: " ▾"; }
+.rules[open] summary::after { content: " ▴"; }
+.rules-body { font-size: 14px; line-height: 1.55; }
+.rules-body .rules-lead { margin: 12px 0 8px; opacity: 0.9; }
+.rules-body ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.rules-body li strong { color: var(--gold-hi); }
+
+.rules-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 30; /* above the setup (20) and final (10) overlays */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 16, 31, 0.85);
+  padding: 24px;
+  overflow-y: auto;
+}
+.rules-card {
+  margin: auto;
+  width: 100%;
+  max-width: 560px;
+  background: rgba(10, 34, 66, 0.97);
+  border: 3px solid var(--gold);
+  border-radius: 24px;
+  padding: clamp(20px, 4vw, 36px);
+  box-shadow: 0 0 60px rgba(255, 210, 62, 0.35);
+  animation: final-pop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+.rules-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.rules-head h2 { color: var(--gold); font-size: clamp(20px, 4vw, 30px); }
+.rules-modal .rules-body { font-size: 15px; max-height: 60vh; overflow-y: auto; }
+
+/* ---------- Reduced motion (technique from the reference's media query) ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-layer,
+  .bulb,
+  .confetti,
+  .team.active,
+  .q.typing::after,
+  .slot.flip-in,
+  .slot .pts.bump,
+  .points-box #bank.bump,
+  .strikes.shake,
+  .feedback.pop,
+  .board-frame.phase-enter,
+  .phase-badge.flash,
+  .final-card,
+  .setup-card,
+  .rules-card {
+    animation: none !important;
+  }
+  * { transition-duration: 0.01ms !important; }
+}

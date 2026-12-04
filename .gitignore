@@ -2,3 +2,5 @@ node_modules/
 dist/
 .wrangler/
 *.local
+.DS_Store
+tsconfig.tsbuildinfo
